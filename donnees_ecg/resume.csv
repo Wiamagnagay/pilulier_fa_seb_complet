@@ -1,0 +1,7 @@
+categorie,classe,ecg
+testing,bruit,39
+testing,fa,136
+testing,normal,281
+training,bruit,151
+training,fa,549
+training,normal,1138

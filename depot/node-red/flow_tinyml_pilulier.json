@@ -1,0 +1,1653 @@
+[
+ {
+  "id": "pc00000000000tab",
+  "type": "tab",
+  "label": "TinyML - Pilulier cardiaque",
+  "disabled": false,
+  "info": "Partie TinyML : IA cardiaque (Noeud cardiaque, ECG AD8232) + IA du pilulier (Noeud pilulier, MPU6050).\nFA detectee -> prise recommandee -> confirmation par le pilulier -> sinon alarme + notification au medecin.\nNe modifie pas les onglets de la partie Infrastructure.",
+  "env": []
+ },
+ {
+  "id": "pc000000000broker",
+  "type": "mqtt-broker",
+  "name": "Mosquitto (Raspberry) Pilulier",
+  "broker": "localhost",
+  "port": "1883",
+  "clientid": "",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true,
+  "autoUnsubscribe": true,
+  "birthTopic": "",
+  "birthQos": "0",
+  "birthRetain": "false",
+  "birthPayload": "",
+  "birthMsg": {},
+  "closeTopic": "",
+  "closeQos": "0",
+  "closeRetain": "false",
+  "closePayload": "",
+  "closeMsg": {},
+  "willTopic": "",
+  "willQos": "0",
+  "willRetain": "false",
+  "willPayload": "",
+  "willMsg": {},
+  "userProps": "",
+  "sessionExpiry": ""
+ },
+ {
+  "id": "pc0000000000page",
+  "type": "ui-page",
+  "name": "Pilulier cardiaque",
+  "ui": "795bf448bb83b6e8",
+  "path": "/pilulier",
+  "icon": "pill",
+  "layout": "grid",
+  "theme": "c20cc05d4cc85dfb",
+  "breakpoints": [
+   {
+    "name": "Default",
+    "px": "0",
+    "cols": "3"
+   },
+   {
+    "name": "Tablet",
+    "px": "576",
+    "cols": "6"
+   },
+   {
+    "name": "Small Desktop",
+    "px": "768",
+    "cols": "9"
+   },
+   {
+    "name": "Desktop",
+    "px": "1024",
+    "cols": "12"
+   }
+  ],
+  "order": 4,
+  "className": "",
+  "visible": "true",
+  "disabled": "false"
+ },
+ {
+  "id": "pc00000000grppat",
+  "type": "ui-group",
+  "name": "Patient : ECG (AD8232)",
+  "page": "pc0000000000page",
+  "width": 4,
+  "height": 1,
+  "order": 1,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000grpia_",
+  "type": "ui-group",
+  "name": "IA sur les ESP32",
+  "page": "pc0000000000page",
+  "width": 4,
+  "height": 1,
+  "order": 2,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000grptrt",
+  "type": "ui-group",
+  "name": "Traitement",
+  "page": "pc0000000000page",
+  "width": 4,
+  "height": 1,
+  "order": 3,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000grpreg",
+  "type": "ui-group",
+  "name": "Réglages",
+  "page": "pc0000000000page",
+  "width": 3,
+  "height": 1,
+  "order": 4,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000grphis",
+  "type": "ui-group",
+  "name": "Historique",
+  "page": "pc0000000000page",
+  "width": 5,
+  "height": 1,
+  "order": 5,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000grpmed",
+  "type": "ui-group",
+  "name": "Notifications au médecin",
+  "page": "pc0000000000page",
+  "width": 4,
+  "height": 1,
+  "order": 6,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000grpdem",
+  "type": "ui-group",
+  "name": "Démo : ECG réels (PhysioNet)",
+  "page": "pc0000000000page",
+  "width": 4,
+  "height": 1,
+  "order": 7,
+  "showTitle": true,
+  "className": "",
+  "visible": "true",
+  "disabled": "false",
+  "groupType": "default"
+ },
+ {
+  "id": "pc00000000000101",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grppat",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "name": "Pouls",
+  "label": "Pouls",
+  "format": "{{msg.payload}}",
+  "layout": "col-center",
+  "style": true,
+  "font": "Helvetica",
+  "fontSize": 26,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 80,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000102",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grppat",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "name": "Électrodes",
+  "label": "Électrodes",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 120,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000103",
+  "type": "ui-chart",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grppat",
+  "name": "ECG en direct",
+  "label": "ECG en direct (10 s)",
+  "order": 3,
+  "chartType": "line",
+  "category": "ECG",
+  "categoryType": "str",
+  "xAxisLabel": "",
+  "xAxisProperty": "x",
+  "xAxisPropertyType": "property",
+  "xAxisType": "time",
+  "xAxisFormat": "",
+  "xAxisFormatType": "auto",
+  "xmin": "",
+  "xmax": "",
+  "yAxisLabel": "",
+  "yAxisProperty": "y",
+  "yAxisPropertyType": "property",
+  "ymin": "",
+  "ymax": "",
+  "bins": 10,
+  "action": "append",
+  "stackSeries": false,
+  "pointShape": "false",
+  "pointRadius": 0,
+  "showLegend": false,
+  "removeOlder": 10,
+  "removeOlderUnit": "1",
+  "removeOlderPoints": "",
+  "colors": [
+   "#d62728"
+  ],
+  "textColor": [
+   "#666666"
+  ],
+  "textColorDefault": true,
+  "gridColor": [
+   "#e5e5e5"
+  ],
+  "gridColorDefault": true,
+  "width": 4,
+  "height": 4,
+  "className": "",
+  "interpolation": "linear",
+  "x": 980,
+  "y": 160,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000104",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpia_",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "name": "IA cardiaque (Nœud cardiaque)",
+  "label": "IA cardiaque (Nœud cardiaque)",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 240,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000105",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpia_",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "name": "IA du pilulier (Nœud pilulier)",
+  "label": "IA du pilulier (Nœud pilulier)",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 320,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000106",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grptrt",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "name": "État",
+  "label": "État",
+  "format": "{{msg.payload}}",
+  "layout": "col-center",
+  "style": true,
+  "font": "Helvetica",
+  "fontSize": 20,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 420,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000107",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grptrt",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "name": "Consigne au patient",
+  "label": "Consigne au patient",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 460,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000108",
+  "type": "ui-notification",
+  "z": "pc00000000000tab",
+  "ui": "795bf448bb83b6e8",
+  "position": "top right",
+  "colorDefault": false,
+  "color": "#d32f2f",
+  "displayTime": "8",
+  "showCountdown": true,
+  "outputs": 1,
+  "allowDismiss": true,
+  "dismissText": "Fermer",
+  "allowConfirm": false,
+  "confirmText": "Confirmer",
+  "raw": false,
+  "className": "",
+  "name": "Popup",
+  "wires": [
+   []
+  ],
+  "x": 980,
+  "y": 500
+ },
+ {
+  "id": "pc00000000000109",
+  "type": "ui-table",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grphis",
+  "name": "Historique",
+  "label": "",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "maxrows": 15,
+  "passthru": false,
+  "autocols": true,
+  "showSearch": false,
+  "deselect": true,
+  "selectionType": "none",
+  "columns": [],
+  "mobileBreakpoint": "sm",
+  "mobileBreakpointType": "defaults",
+  "action": "replace",
+  "className": "",
+  "x": 980,
+  "y": 540,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000110",
+  "type": "ui-table",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpmed",
+  "name": "Notifications au médecin",
+  "label": "",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "maxrows": 10,
+  "passthru": false,
+  "autocols": true,
+  "showSearch": false,
+  "deselect": true,
+  "selectionType": "none",
+  "columns": [],
+  "mobileBreakpoint": "sm",
+  "mobileBreakpointType": "defaults",
+  "action": "replace",
+  "className": "",
+  "x": 980,
+  "y": 620,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000111",
+  "type": "ui-text",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpreg",
+  "order": 6,
+  "width": 0,
+  "height": 0,
+  "name": "Réglages actifs",
+  "label": "Réglages actifs",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "style": false,
+  "font": "Helvetica",
+  "fontSize": 16,
+  "color": "#333333",
+  "wrapText": true,
+  "className": "",
+  "value": "payload",
+  "valueType": "msg",
+  "x": 980,
+  "y": 760,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000112",
+  "type": "comment",
+  "z": "pc00000000000tab",
+  "name": "1) Patient : pouls, electrodes et trace ECG envoyes par le Noeud cardiaque",
+  "info": "",
+  "x": 270,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000113",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Pouls et electrodes",
+  "func": "// {bpm, electrodes, source} toutes les 2 s\nconst d = msg.payload;\nif (!d || d.bpm === undefined) return null;\nconst demo = d.source === \"demo\" ? \" (DÉMO)\" : \"\";\nreturn [\n    { payload: d.bpm > 0 ? d.bpm + \" bpm\" + demo : \"-\" },\n    { payload: d.electrodes === \"ok\" ? \"bien collées\" + demo : \"DÉCOLLÉES : analyse en pause\" }\n];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "outputLabels": [
+   "Pouls",
+   "Electrodes"
+  ],
+  "x": 640,
+  "y": 100,
+  "wires": [
+   [
+    "pc00000000000101"
+   ],
+   [
+    "pc00000000000102"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000114",
+  "type": "mqtt in",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/coeur/donnees",
+  "qos": "0",
+  "datatype": "json",
+  "broker": "pc000000000broker",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 210,
+  "y": 100,
+  "wires": [
+   [
+    "pc00000000000113"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000115",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Trace ECG (25 points / 0,5 s)",
+  "func": "// 25 valeurs a 50 Hz -> points {x: heure, y: valeur} pour le graphique\nconst v = Array.isArray(msg.payload) ? msg.payload : [];\nif (!v.length) return null;\nconst fin = Date.now();\nreturn { payload: v.map((y, i) => ({ x: fin - (v.length - 1 - i) * 20, y })) };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 640,
+  "y": 160,
+  "wires": [
+   [
+    "pc00000000000103"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000116",
+  "type": "mqtt in",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/coeur/ecg",
+  "qos": "0",
+  "datatype": "json",
+  "broker": "pc000000000broker",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 200,
+  "y": 160,
+  "wires": [
+   [
+    "pc00000000000115"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000117",
+  "type": "comment",
+  "z": "pc00000000000tab",
+  "name": "2) Resultats des IA : cardiaque (Noeud cardiaque) et pilulier (Noeud pilulier)",
+  "info": "",
+  "x": 270,
+  "y": 200,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000118",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Affichage IA cardiaque",
+  "func": "// {classe, confiance, temps_ms, bpm, source}\nconst d = msg.payload;\nif (!d || typeof d.classe !== \"string\") return null;\nconst pct = Math.round(d.confiance * 100);\nconst src = d.source === \"demo\" ? \"DÉMO PhysioNet\" : (d.source === \"test\" ? \"TEST\" : \"capteur\");\nnode.status({ fill: d.classe === \"fa\" ? \"red\" : \"green\", shape: \"dot\", text: d.classe + \" \" + pct + \" %\" });\nconst info = d.classe === \"bruit\" ? \" (signal bruité : vérifier les électrodes)\" : \"\";\nreturn { payload: d.classe + \" (\" + pct + \" %)\" + info + \" | \" + d.bpm + \" bpm | \" + src + \" | \" + d.temps_ms + \" ms\" };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 640,
+  "y": 240,
+  "wires": [
+   [
+    "pc00000000000104"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000119",
+  "type": "trigger",
+  "z": "pc00000000000tab",
+  "name": "Rien depuis 20 s ?",
+  "op1": "",
+  "op2": "aucun résultat depuis 20 s (électrodes ? Nœud cardiaque ?)",
+  "op1type": "nul",
+  "op2type": "str",
+  "duration": "20",
+  "extend": true,
+  "overrideDelay": false,
+  "units": "s",
+  "reset": "",
+  "bytopic": "all",
+  "topic": "topic",
+  "outputs": 1,
+  "x": 640,
+  "y": 280,
+  "wires": [
+   [
+    "pc00000000000104"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000120",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Affichage IA pilulier",
+  "func": "// {classe, confiance, temps_ms, anomalie}\nconst d = msg.payload;\nif (!d || typeof d.classe !== \"string\") return null;\nconst pct = Math.round(d.confiance * 100);\nlet t = d.classe + \" (\" + pct + \" %) | \" + d.temps_ms + \" ms\";\nif (d.anomalie !== undefined) t += \" | anomalie \" + Number(d.anomalie).toFixed(2) + (d.anomalie > 0.3 ? \" (geste inhabituel)\" : \"\");\nnode.status({ fill: d.classe === \"chute\" ? \"red\" : \"green\", shape: \"dot\", text: d.classe + \" \" + pct + \" %\" });\nreturn { payload: t };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 640,
+  "y": 320,
+  "wires": [
+   [
+    "pc00000000000105"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000121",
+  "type": "trigger",
+  "z": "pc00000000000tab",
+  "name": "Rien depuis 5 s ?",
+  "op1": "",
+  "op2": "aucun résultat depuis 5 s (MPU6050 ? Nœud pilulier ?)",
+  "op1type": "nul",
+  "op2type": "str",
+  "duration": "5",
+  "extend": true,
+  "overrideDelay": false,
+  "units": "s",
+  "reset": "",
+  "bytopic": "all",
+  "topic": "topic",
+  "outputs": 1,
+  "x": 640,
+  "y": 360,
+  "wires": [
+   [
+    "pc00000000000105"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000122",
+  "type": "comment",
+  "z": "pc00000000000tab",
+  "name": "3) Scenario : FA -> prise recommandee -> confirmation par le pilulier -> sinon alarme + medecin",
+  "info": "",
+  "x": 300,
+  "y": 400,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000123",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Scenario de traitement",
+  "func": "// SURVEILLANCE -> (FA detectee) -> PRISE_RECOMMANDEE -> (geste \"prise\") -> SUIVI -> SURVEILLANCE\n//                                         |                                  |\n//                         delai depasse : ALARME (oubli)       2e prise : ALARME (double prise)\n// Pilulier tombe : ALARME a tout moment.  Bouton : acquitte l'ALARME.\nconst now = Date.now();\nconst R = {\n    seuilFA:    flow.get(\"pc_seuilFA\") ?? 0.80,       // confiance mini pour la FA\n    votesFA:    flow.get(\"pc_votesFA\") ?? 2,          // resultats FA de suite (vote)\n    delai:      (flow.get(\"pc_delai\") ?? 2) * 60000,  // temps pour prendre la pilule\n    seuilGeste: flow.get(\"pc_seuilGeste\") ?? 0.80,    // confiance mini pour un geste\n    suivi:      (flow.get(\"pc_suivi\") ?? 2) * 60000   // surveillance apres la prise\n};\nconst nouvelEtat = () => ({ etat: \"SURVEILLANCE\", votesFA: 0, votesPrise: 0, votesChute: 0,\n                            echeance: 0, finSuivi: 0, debutReco: 0, coeur: \"\", pause: 0, cause: \"\" });\nlet s = context.get(\"s\") || nouvelEtat();\n\nconst out = { mode: [], etat: [], consigne: [], popup: [], histo: [], medecin: [] };\nconst heure = () => new Date().toLocaleTimeString(\"fr-FR\");\nconst mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + \" min \" + String(t % 60).padStart(2, \"0\") + \" s\"; };\nconst historique = (e, d) => out.histo.push({ payload: { Heure: heure(), \"Événement\": e, \"Détail\": d || \"\" } });\nconst medecin = (niveau, m) => out.medecin.push({ payload: { Heure: heure(), Niveau: niveau, Message: m } });\nconst mode = m => out.mode.push({ payload: m });\nconst afficher = (e, c) => { out.etat.push({ payload: e }); out.consigne.push({ payload: c }); };\nfunction alarme(cause, texte, niveau) {\n    s.etat = \"ALARME\"; s.cause = cause;\n    mode(\"ALARME\");\n    afficher(\"ALARME : \" + texte, \"Appuyez sur le bouton du boîtier pour acquitter\");\n    out.popup.push({ payload: \"ALARME : \" + texte });\n    historique(\"ALARME\", texte);\n    medecin(niveau, texte);\n}\n\nconst t = msg.topic;\nif (t === \"init\") {\n    s = nouvelEtat();\n    mode(\"OFF\");\n    afficher(\"Surveillance\", \"Rien à faire\");\n}\nelse if (t === \"seb/coeur/resultat\") {\n    const d = msg.payload;\n    if (!d || typeof d.classe !== \"string\") return null;\n    s.coeur = d.classe;\n    s.votesFA = (d.classe === \"fa\" && d.confiance >= R.seuilFA) ? s.votesFA + 1 : 0;\n    if (s.etat === \"SURVEILLANCE\" && s.votesFA >= R.votesFA && now >= s.pause) {\n        const pct = Math.round(d.confiance * 100);\n        s.etat = \"PRISE_RECOMMANDEE\"; s.debutReco = now; s.echeance = now + R.delai;\n        mode(\"RAPPEL\");\n        afficher(\"Fibrillation auriculaire détectée (\" + pct + \" %)\",\n                 \"Prenez la pilule prescrite par le cardiologue : il reste \" + mmss(R.delai));\n        out.popup.push({ payload: \"FA détectée (\" + pct + \" %) : prise du traitement recommandée\" });\n        historique(\"FA détectée\", pct + \" %, \" + d.bpm + \" bpm (\" + d.source + \")\");\n        medecin(\"INFO\", \"Épisode de FA détecté (\" + pct + \" %, \" + d.bpm + \" bpm). Prise du traitement recommandée.\");\n    }\n}\nelse if (t === \"seb/pilulier/resultat\") {\n    const d = msg.payload;\n    if (!d || typeof d.classe !== \"string\") return null;\n    const sur = d.confiance >= R.seuilGeste;\n    s.votesPrise = (d.classe === \"prise\" && sur) ? s.votesPrise + 1 : 0;\n    s.votesChute = (d.classe === \"chute\" && sur) ? s.votesChute + 1 : 0;\n\n    if (s.votesChute === 2 && s.etat !== \"ALARME\") {\n        alarme(\"chute\", \"le pilulier est tombé, vérifier les médicaments\", \"IMPORTANT\");\n    }\n    else if (s.votesPrise === 2) {                  // 1 geste de prise (2 fenetres de suite)\n        if (s.etat === \"PRISE_RECOMMANDEE\") {\n            const apres = mmss(now - s.debutReco);\n            s.etat = \"SUIVI\"; s.finSuivi = now + R.suivi;\n            mode(\"OFF\");\n            afficher(\"Prise confirmée par le pilulier\", \"Surveillance du rythme pendant \" + mmss(R.suivi));\n            historique(\"Prise confirmée\", apres + \" après la recommandation\");\n            medecin(\"INFO\", \"Prise du traitement confirmée par le pilulier, \" + apres + \" après la détection.\");\n        }\n        else if (s.etat === \"SUIVI\") {\n            alarme(\"double\", \"deuxième prise détectée (risque de surdosage)\", \"URGENT\");\n        }\n        else if (s.etat === \"SURVEILLANCE\") {\n            historique(\"Prise hors recommandation\", \"geste de prise sans FA détectée\");\n            medecin(\"INFO\", \"Pilulier ouvert pour une prise alors qu'aucune FA n'était détectée.\");\n        }\n    }\n}\nelse if (t === \"tick\") {\n    if (s.etat === \"PRISE_RECOMMANDEE\") {\n        if (now >= s.echeance) alarme(\"oubli\", \"pilule non prise \" + mmss(R.delai) + \" après la détection de FA\", \"URGENT\");\n        else out.consigne.push({ payload: \"Prenez la pilule prescrite par le cardiologue : il reste \" + mmss(s.echeance - now) });\n    }\n    else if (s.etat === \"SUIVI\") {\n        if (now >= s.finSuivi) {\n            if (s.coeur === \"fa\") alarme(\"fa_persistante\", \"FA toujours présente après la prise\", \"URGENT\");\n            else {\n                s.etat = \"SURVEILLANCE\";\n                afficher(\"Surveillance\", \"Rythme revenu à la normale\");\n                historique(\"Fin du suivi\", \"dernier résultat : \" + (s.coeur || \"aucun\"));\n                medecin(\"INFO\", \"Fin du suivi après la prise : rythme \" + (s.coeur || \"non mesuré\") + \".\");\n            }\n        }\n        else out.consigne.push({ payload: \"Surveillance du rythme après la prise : encore \" + mmss(s.finSuivi - now) });\n    }\n}\nelse if (t === \"seb/bouton\" || t === \"dashboard\") {\n    if (msg.payload === \"appuye\" && s.etat === \"ALARME\") {\n        const source = t === \"dashboard\" ? \"depuis le dashboard\" : \"par le bouton du boîtier\";\n        s.etat = \"SURVEILLANCE\"; s.pause = now + R.delai; s.votesFA = 0;\n        mode(\"OFF\");\n        afficher(\"Alarme acquittée\", \"Pas de nouvelle recommandation pendant \" + mmss(R.delai));\n        historique(\"Alarme acquittée\", source);\n        medecin(\"INFO\", \"Alarme (\" + s.cause + \") acquittée \" + source + \".\");\n    }\n}\n\ncontext.set(\"s\", s);\nnode.status({ fill: s.etat === \"ALARME\" ? \"red\" : (s.etat === \"SURVEILLANCE\" ? \"green\" : \"yellow\"), shape: \"dot\", text: s.etat });\nreturn [out.mode, out.etat, out.consigne, out.popup, out.histo, out.medecin];",
+  "outputs": 6,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "outputLabels": [
+   "Mode pilotage",
+   "Etat",
+   "Consigne",
+   "Popup",
+   "Historique",
+   "Medecin"
+  ],
+  "x": 640,
+  "y": 460,
+  "wires": [
+   [
+    "pc00000000000124",
+    "pc00000000000128"
+   ],
+   [
+    "pc00000000000106"
+   ],
+   [
+    "pc00000000000107"
+   ],
+   [
+    "pc00000000000108"
+   ],
+   [
+    "pc00000000000125"
+   ],
+   [
+    "pc00000000000126"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000124",
+  "type": "mqtt out",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/pilotage/mode",
+  "qos": "0",
+  "retain": "true",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "pc000000000broker",
+  "x": 1000,
+  "y": 380,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000125",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Historique (15 derniers)",
+  "func": "const h = context.get(\"h\") || [];\nh.unshift(msg.payload);\ncontext.set(\"h\", h.slice(0, 15));\nreturn { payload: context.get(\"h\") };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 680,
+  "y": 540,
+  "wires": [
+   [
+    "pc00000000000109"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000126",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Notifications medecin",
+  "func": "// Journal (10 dernieres) + envoi MQTT : une appli MQTT sur le telephone\n// du medecin peut s'abonner a \"seb/medecin/notification\"\nconst j = context.get(\"j\") || [];\nj.unshift(msg.payload);\ncontext.set(\"j\", j.slice(0, 10));\nreturn [{ payload: context.get(\"j\") }, { payload: JSON.stringify(msg.payload) }];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "outputLabels": [
+   "Tableau",
+   "MQTT"
+  ],
+  "x": 680,
+  "y": 620,
+  "wires": [
+   [
+    "pc00000000000110"
+   ],
+   [
+    "pc00000000000127"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000127",
+  "type": "mqtt out",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/medecin/notification",
+  "qos": "0",
+  "retain": "false",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "pc000000000broker",
+  "x": 1010,
+  "y": 660,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000128",
+  "type": "debug",
+  "z": "pc00000000000tab",
+  "name": "Mode envoye au pilotage",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto",
+  "x": 1010,
+  "y": 420,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000129",
+  "type": "mqtt in",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/coeur/resultat",
+  "qos": "0",
+  "datatype": "json",
+  "broker": "pc000000000broker",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 220,
+  "y": 240,
+  "wires": [
+   [
+    "pc00000000000118",
+    "pc00000000000119",
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000130",
+  "type": "mqtt in",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/pilulier/resultat",
+  "qos": "0",
+  "datatype": "json",
+  "broker": "pc000000000broker",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 220,
+  "y": 320,
+  "wires": [
+   [
+    "pc00000000000120",
+    "pc00000000000121",
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000131",
+  "type": "mqtt in",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/bouton",
+  "qos": "0",
+  "datatype": "utf8",
+  "broker": "pc000000000broker",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 220,
+  "y": 460,
+  "wires": [
+   [
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000132",
+  "type": "ui-button",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grptrt",
+  "name": "Acquitter l'alarme",
+  "label": "Acquitter l'alarme",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "check",
+  "iconPosition": "left",
+  "payload": "appuye",
+  "payloadType": "str",
+  "topic": "dashboard",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 230,
+  "y": 500,
+  "wires": [
+   [
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000133",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "Chaque seconde",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "1",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.5,
+  "topic": "tick",
+  "payload": "",
+  "payloadType": "date",
+  "x": 210,
+  "y": 540,
+  "wires": [
+   [
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000134",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "Au demarrage",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.5,
+  "topic": "init",
+  "payload": "",
+  "payloadType": "date",
+  "x": 210,
+  "y": 580,
+  "wires": [
+   [
+    "pc00000000000123",
+    "pc00000000000119",
+    "pc00000000000121"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000135",
+  "type": "comment",
+  "z": "pc00000000000tab",
+  "name": "4) Reglages du scenario depuis le dashboard",
+  "info": "",
+  "x": 200,
+  "y": 700,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000136",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Enregistrer reglages",
+  "func": "// Les curseurs reglent le scenario (lus par \"Scenario de traitement\")\nconst cles = { seuilFA: [\"pc_seuilFA\", 100], votesFA: [\"pc_votesFA\", 1], delai: [\"pc_delai\", 1],\n               seuilGeste: [\"pc_seuilGeste\", 100], suivi: [\"pc_suivi\", 1] };\nconst c = cles[msg.topic];\nif (c) flow.set(c[0], Number(msg.payload) / c[1]);\nconst pct = k => Math.round((flow.get(k) ?? 0.8) * 100);\nreturn { payload: \"FA ≥ \" + pct(\"pc_seuilFA\") + \" % x\" + (flow.get(\"pc_votesFA\") ?? 2) +\n                  \" | pilule en \" + (flow.get(\"pc_delai\") ?? 2) + \" min | geste ≥ \" + pct(\"pc_seuilGeste\") +\n                  \" % | suivi \" + (flow.get(\"pc_suivi\") ?? 2) + \" min\" };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 680,
+  "y": 760,
+  "wires": [
+   [
+    "pc00000000000111"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000137",
+  "type": "ui-slider",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpreg",
+  "name": "Seuil FA (%)",
+  "label": "Seuil FA (%)",
+  "tooltip": "",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "outs": "end",
+  "topic": "seuilFA",
+  "topicType": "str",
+  "thumbLabel": true,
+  "showTicks": "always",
+  "min": 50,
+  "max": 99,
+  "step": 1,
+  "className": "",
+  "iconPrepend": "",
+  "iconAppend": "",
+  "color": "",
+  "colorTrack": "",
+  "colorThumb": "",
+  "showTextField": true,
+  "x": 440,
+  "y": 740,
+  "wires": [
+   [
+    "pc00000000000136"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000138",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "80 au demarrage",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.5,
+  "topic": "seuilFA",
+  "payload": "80",
+  "payloadType": "num",
+  "x": 200,
+  "y": 740,
+  "wires": [
+   [
+    "pc00000000000137"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000139",
+  "type": "ui-slider",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpreg",
+  "name": "FA de suite (vote)",
+  "label": "FA de suite (vote)",
+  "tooltip": "",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "outs": "end",
+  "topic": "votesFA",
+  "topicType": "str",
+  "thumbLabel": true,
+  "showTicks": "always",
+  "min": 1,
+  "max": 5,
+  "step": 1,
+  "className": "",
+  "iconPrepend": "",
+  "iconAppend": "",
+  "color": "",
+  "colorTrack": "",
+  "colorThumb": "",
+  "showTextField": true,
+  "x": 440,
+  "y": 780,
+  "wires": [
+   [
+    "pc00000000000136"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000140",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "2 au demarrage",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.5,
+  "topic": "votesFA",
+  "payload": "2",
+  "payloadType": "num",
+  "x": 200,
+  "y": 780,
+  "wires": [
+   [
+    "pc00000000000139"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000141",
+  "type": "ui-slider",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpreg",
+  "name": "Délai pilule (min)",
+  "label": "Délai pilule (min)",
+  "tooltip": "",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "outs": "end",
+  "topic": "delai",
+  "topicType": "str",
+  "thumbLabel": true,
+  "showTicks": "always",
+  "min": 1,
+  "max": 30,
+  "step": 1,
+  "className": "",
+  "iconPrepend": "",
+  "iconAppend": "",
+  "color": "",
+  "colorTrack": "",
+  "colorThumb": "",
+  "showTextField": true,
+  "x": 440,
+  "y": 820,
+  "wires": [
+   [
+    "pc00000000000136"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000142",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "2 au demarrage",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.5,
+  "topic": "delai",
+  "payload": "2",
+  "payloadType": "num",
+  "x": 200,
+  "y": 820,
+  "wires": [
+   [
+    "pc00000000000141"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000143",
+  "type": "ui-slider",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpreg",
+  "name": "Seuil gestes (%)",
+  "label": "Seuil gestes (%)",
+  "tooltip": "",
+  "order": 4,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "outs": "end",
+  "topic": "seuilGeste",
+  "topicType": "str",
+  "thumbLabel": true,
+  "showTicks": "always",
+  "min": 50,
+  "max": 99,
+  "step": 1,
+  "className": "",
+  "iconPrepend": "",
+  "iconAppend": "",
+  "color": "",
+  "colorTrack": "",
+  "colorThumb": "",
+  "showTextField": true,
+  "x": 440,
+  "y": 860,
+  "wires": [
+   [
+    "pc00000000000136"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000144",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "80 au demarrage",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.5,
+  "topic": "seuilGeste",
+  "payload": "80",
+  "payloadType": "num",
+  "x": 200,
+  "y": 860,
+  "wires": [
+   [
+    "pc00000000000143"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000145",
+  "type": "ui-slider",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpreg",
+  "name": "Suivi après prise (min)",
+  "label": "Suivi après prise (min)",
+  "tooltip": "",
+  "order": 5,
+  "width": 0,
+  "height": 0,
+  "passthru": true,
+  "outs": "end",
+  "topic": "suivi",
+  "topicType": "str",
+  "thumbLabel": true,
+  "showTicks": "always",
+  "min": 1,
+  "max": 60,
+  "step": 1,
+  "className": "",
+  "iconPrepend": "",
+  "iconAppend": "",
+  "color": "",
+  "colorTrack": "",
+  "colorThumb": "",
+  "showTextField": true,
+  "x": 440,
+  "y": 900,
+  "wires": [
+   [
+    "pc00000000000136"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000146",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "2 au demarrage",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": true,
+  "onceDelay": 0.5,
+  "topic": "suivi",
+  "payload": "2",
+  "payloadType": "num",
+  "x": 200,
+  "y": 900,
+  "wires": [
+   [
+    "pc00000000000145"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000147",
+  "type": "comment",
+  "z": "pc00000000000tab",
+  "name": "5) Demo : le Noeud cardiaque rejoue un ECG REEL du jeu de test PhysioNet (fichier demo_ecg.h)",
+  "info": "Les eleves n'ont pas de FA : pour montrer la classe critique en direct, le Noeud cardiaque analyse\nun ECG reel du jeu de test (jamais vu a l'entrainement). Le calcul reste sur l'ESP32.",
+  "x": 320,
+  "y": 960,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000148",
+  "type": "mqtt out",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/coeur/demo",
+  "qos": "0",
+  "retain": "false",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "pc000000000broker",
+  "x": 640,
+  "y": 1040,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000149",
+  "type": "ui-button",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpdem",
+  "name": "Rejouer une FA réelle",
+  "label": "Rejouer une FA réelle",
+  "order": 1,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "play",
+  "iconPosition": "left",
+  "payload": "fa",
+  "payloadType": "str",
+  "topic": "demo",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 230,
+  "y": 1000,
+  "wires": [
+   [
+    "pc00000000000148"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000150",
+  "type": "ui-button",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpdem",
+  "name": "Rejouer un ECG normal",
+  "label": "Rejouer un ECG normal",
+  "order": 2,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "play",
+  "iconPosition": "left",
+  "payload": "normal",
+  "payloadType": "str",
+  "topic": "demo",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 230,
+  "y": 1040,
+  "wires": [
+   [
+    "pc00000000000148"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000151",
+  "type": "ui-button",
+  "z": "pc00000000000tab",
+  "group": "pc00000000grpdem",
+  "name": "Revenir au capteur",
+  "label": "Revenir au capteur",
+  "order": 3,
+  "width": 0,
+  "height": 0,
+  "emulateClick": false,
+  "tooltip": "",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "stop",
+  "iconPosition": "left",
+  "payload": "stop",
+  "payloadType": "str",
+  "topic": "demo",
+  "topicType": "str",
+  "buttonColor": "",
+  "textColor": "",
+  "iconColor": "",
+  "enableClick": true,
+  "enablePointerdown": false,
+  "pointerdownPayload": "",
+  "pointerdownPayloadType": "str",
+  "enablePointerup": false,
+  "pointerupPayload": "",
+  "pointerupPayloadType": "str",
+  "x": 230,
+  "y": 1080,
+  "wires": [
+   [
+    "pc00000000000148"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000152",
+  "type": "comment",
+  "z": "pc00000000000tab",
+  "name": "6) Tests sans ESP32 (cliquer sur le carre de gauche)",
+  "info": "",
+  "x": 190,
+  "y": 1140,
+  "wires": []
+ },
+ {
+  "id": "pc00000000000153",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Simuler l'IA cardiaque",
+  "func": "// 3 resultats a 0,3 s d'intervalle, comme le Noeud cardiaque\nfor (let i = 0; i < 3; i++) setTimeout(() => node.send({ topic: \"seb/coeur/resultat\", payload: msg.payload }), i * 300);\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 470,
+  "y": 1180,
+  "wires": [
+   [
+    "pc00000000000118",
+    "pc00000000000119",
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000154",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "Simuler l'IA du pilulier",
+  "func": "// 3 resultats a 0,3 s d'intervalle, comme le Noeud pilulier\nfor (let i = 0; i < 3; i++) setTimeout(() => node.send({ topic: \"seb/pilulier/resultat\", payload: msg.payload }), i * 300);\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 470,
+  "y": 1260,
+  "wires": [
+   [
+    "pc00000000000120",
+    "pc00000000000121",
+    "pc00000000000123"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000155",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "TEST : FA (90 %)",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.5,
+  "topic": "",
+  "payload": "{\"classe\": \"fa\", \"confiance\": 0.9, \"temps_ms\": 1.2, \"bpm\": 118, \"source\": \"test\"}",
+  "payloadType": "json",
+  "x": 210,
+  "y": 1180,
+  "wires": [
+   [
+    "pc00000000000153"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000156",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "TEST : rythme normal",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.5,
+  "topic": "",
+  "payload": "{\"classe\": \"normal\", \"confiance\": 0.95, \"temps_ms\": 1.1, \"bpm\": 72, \"source\": \"test\"}",
+  "payloadType": "json",
+  "x": 210,
+  "y": 1220,
+  "wires": [
+   [
+    "pc00000000000153"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000157",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "TEST : prise du medicament",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.5,
+  "topic": "",
+  "payload": "{\"classe\": \"prise\", \"confiance\": 0.93, \"temps_ms\": 12.0, \"anomalie\": 0.1}",
+  "payloadType": "json",
+  "x": 210,
+  "y": 1260,
+  "wires": [
+   [
+    "pc00000000000154"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000158",
+  "type": "inject",
+  "z": "pc00000000000tab",
+  "name": "TEST : pilulier tombe",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.5,
+  "topic": "",
+  "payload": "{\"classe\": \"chute\", \"confiance\": 0.96, \"temps_ms\": 12.1, \"anomalie\": 0.2}",
+  "payloadType": "json",
+  "x": 210,
+  "y": 1300,
+  "wires": [
+   [
+    "pc00000000000154"
+   ]
+  ]
+ }
+]
