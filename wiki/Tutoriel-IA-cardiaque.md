@@ -68,12 +68,12 @@ Le **même détecteur de pics R** sert pour les données d'entraînement (`outil
 
 4. Regardez `donnees_ecg/resume.csv` :
 
-> ✏️ À compléter :
+| | normal | fa | bruit | Total |
+|---|---|---|---|---|
+| training | 1 138 | 549 | 151 | 1 838 |
+| testing | 281 | 136 | 39 | 456 |
 
-| | normal | fa | bruit |
-|---|---|---|---|
-| training | | | |
-| testing | | | |
+Soit 80 % / 20 % des 2 294 ECG gardés (les ECG de moins de 20 battements sont écartés).
 
 ---
 
@@ -142,7 +142,9 @@ Ce qu'on s'attend à voir :
 - `fa` : écart-type et RMS de drr **élevés** ;
 - `bruit` : minimum et maximum extrêmes (faux battements). Ce groupe chevauche en partie `fa`.
 
-> ✏️ À compléter : capture → `images/ia_coeur_features.png`, et une phrase sur ce que vous voyez.
+![Feature explorer](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_features.png)
+
+Les ECG `normal` forment un groupe serré (rythme régulier), les ECG `fa` sont étalés avec des `rr` plus courts et irréguliers, et les ECG `bruit` sont dispersés et chevauchent en partie la FA.
 
 ---
 
@@ -161,7 +163,9 @@ Ce qu'on s'attend à voir :
 
 Cliquez sur **Start training**. Regardez la précision de validation, la matrice de confusion de validation et l'explorateur des données (points mal classés).
 
-> ✏️ À compléter : capture des résultats → `images/ia_coeur_entrainement.png` ; précision de validation = ……… %, perte = ………
+![Entraînement](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_entrainement.png)
+
+Précision de validation (int8) = **88,8 %**, perte = **0,37**, AUC = 0,97. F1 : `normal` 0,94, `fa` 0,90, `bruit` 0,59.
 
 ---
 
@@ -169,7 +173,9 @@ Cliquez sur **Start training**. Regardez la précision de validation, la matrice
 
 **Model testing → Classify all**.
 
-> ✏️ À compléter : précision sur le jeu de test = ……… % ; capture de la matrice de confusion → `images/ia_coeur_confusion.png`
+![Test](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_test.png)
+
+Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fenêtres de FA sont reconnues, seulement 2,9 % sont prises pour un rythme normal, et 1,7 % des fenêtres normales sont classées FA. ✏️ Relancer **Classify all** avec la version **Quantized (int8)** pour avoir le chiffre de la version déployée.
 
 **Analyse des erreurs** (à adapter à votre matrice) :
 - **`fa` ↔ `bruit`** : dans les deux cas, les intervalles R-R sont irréguliers. Le bruit crée de faux battements, ce qui produit des rr très courts suivis de rr longs.
@@ -184,12 +190,12 @@ Cliquez sur **Start training**. Regardez la précision de validation, la matrice
 
 **Deployment** : choisissez la cible **Espressif ESP-EYE (ESP32 240MHz)** en haut à droite, cochez **Enable EON Compiler**, puis comparez les deux versions :
 
-> ✏️ À compléter :
+![int8](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_int8.png)
 
 | Version | Précision | Temps d'inférence estimé | RAM | Flash |
 |---|---|---|---|---|
-| Quantized (int8) | | | | |
-| Unoptimized (float32) | | | | |
+| Quantized (int8) | ✏️ | 1 ms | 1,3 Ko | 14,1 Ko |
+| Unoptimized (float32) | 86,79 % (test) | ✏️ | ✏️ | ✏️ |
 
 **Choix : int8.** Le modèle est très petit (14 entrées, 2 couches), donc la différence de précision doit être faible, et l'int8 prend moins de mémoire.
 
@@ -206,7 +212,7 @@ Cliquez sur **Start training**. Regardez la précision de validation, la matrice
 
 | Partie | Rôle |
 |---|---|
-| `tacheECG` (cœur 1, priorité 3) | lit l'AD8232 toutes les 4 ms, vérifie les électrodes (LO+/LO-), passe chaque échantillon au détecteur. À chaque battement : rr, drr, pouls, et toutes les 2 battements, la fenêtre des 20 derniers part vers l'IA |
+| `tacheECG` (cœur 1, priorité 3) | lit l'AD8232 toutes les 4 ms, vérifie les électrodes (LO+/LO-, avec un anti-rebond de 0,2 s), passe chaque échantillon au détecteur. À chaque battement : rr, drr, pouls, et toutes les 2 battements, la fenêtre des 20 derniers part vers l'IA |
 | `detecteur_r.h` | détection des pics R : ligne de base retirée, dérivée, carré, moyenne sur 0,12 s, seuil adaptatif (35 % du niveau récent), période réfractaire de 0,25 s |
 | `tacheIA` (cœur 1, priorité 1) | `run_classifier()` sur la fenêtre, classe la plus probable, ligne `[IA]` dans le moniteur série |
 | `tacheMQTT` (cœur 0) | publie le résultat, l'état (pouls, électrodes) et la trace ECG ; reçoit les commandes de démo |
@@ -215,6 +221,18 @@ Cliquez sur **Start training**. Regardez la précision de validation, la matrice
 ---
 
 ## 11. Tester sur la carte
+
+**Si le moniteur série affiche `[ECG] Electrode decollee : analyse en pause (LO+=…, LO-=…)`** : l'AD8232 signale qu'une électrode ne touche pas la peau, et l'analyse attend. Téléversez `code/test_ad8232/test_ad8232.ino`, qui affiche LO+, LO- et la valeur ECG 4 fois par seconde, puis vérifiez :
+
+| Ce que vous voyez | Cause probable | Que faire |
+|---|---|---|
+| LO+ = 1 ou LO- = 1, stable | une électrode ne touche pas bien la peau | électrode neuve (gel humide), peau propre et sèche, câble bien clipsé |
+| LO+ et LO- = 1 | personne ne porte les électrodes, ou fil vert (RL) décollé | coller les 3 électrodes |
+| des 0 et des 1 qui changent sans arrêt, sans bouger | fil LO+ ou LO- mal branché (GPIO34/35 n'ont pas de résistance interne) | refaire le câblage LO+ → IO34, LO- → IO35 |
+| LO+ = 0, LO- = 0 mais ECG toujours à 0 ou 4095 | fil OUTPUT ou alimentation | OUTPUT → IO36, 3.3V → 3V3, GND → GND |
+
+Quand le test affiche `electrodes OK` et un ECG qui bouge, revenez à `esp32_cardiaque.ino`. Après `[ECG] Electrodes OK`, il faut **20 battements** (environ 20 s) avant la première ligne `[IA]`. Restez immobile pendant ce temps.
+
 
 Moniteur série (115200 bauds), exemple de format :
 ```

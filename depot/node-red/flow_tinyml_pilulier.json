@@ -520,7 +520,8 @@
   "y": 100,
   "wires": [
    [
-    "pc00000000000113"
+    "pc00000000000113",
+    "pc00000000000159"
    ]
   ]
  },
@@ -616,7 +617,8 @@
   "y": 280,
   "wires": [
    [
-    "pc00000000000104"
+    "pc00000000000104",
+    "pc00000000000159"
    ]
   ]
  },
@@ -680,7 +682,7 @@
   "type": "function",
   "z": "pc00000000000tab",
   "name": "Scenario de traitement",
-  "func": "// SURVEILLANCE -> (FA detectee) -> PRISE_RECOMMANDEE -> (geste \"prise\") -> SUIVI -> SURVEILLANCE\n//                                         |                                  |\n//                         delai depasse : ALARME (oubli)       2e prise : ALARME (double prise)\n// Pilulier tombe : ALARME a tout moment.  Bouton : acquitte l'ALARME.\nconst now = Date.now();\nconst R = {\n    seuilFA:    flow.get(\"pc_seuilFA\") ?? 0.80,       // confiance mini pour la FA\n    votesFA:    flow.get(\"pc_votesFA\") ?? 2,          // resultats FA de suite (vote)\n    delai:      (flow.get(\"pc_delai\") ?? 2) * 60000,  // temps pour prendre la pilule\n    seuilGeste: flow.get(\"pc_seuilGeste\") ?? 0.80,    // confiance mini pour un geste\n    suivi:      (flow.get(\"pc_suivi\") ?? 2) * 60000   // surveillance apres la prise\n};\nconst nouvelEtat = () => ({ etat: \"SURVEILLANCE\", votesFA: 0, votesPrise: 0, votesChute: 0,\n                            echeance: 0, finSuivi: 0, debutReco: 0, coeur: \"\", pause: 0, cause: \"\" });\nlet s = context.get(\"s\") || nouvelEtat();\n\nconst out = { mode: [], etat: [], consigne: [], popup: [], histo: [], medecin: [] };\nconst heure = () => new Date().toLocaleTimeString(\"fr-FR\");\nconst mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + \" min \" + String(t % 60).padStart(2, \"0\") + \" s\"; };\nconst historique = (e, d) => out.histo.push({ payload: { Heure: heure(), \"Événement\": e, \"Détail\": d || \"\" } });\nconst medecin = (niveau, m) => out.medecin.push({ payload: { Heure: heure(), Niveau: niveau, Message: m } });\nconst mode = m => out.mode.push({ payload: m });\nconst afficher = (e, c) => { out.etat.push({ payload: e }); out.consigne.push({ payload: c }); };\nfunction alarme(cause, texte, niveau) {\n    s.etat = \"ALARME\"; s.cause = cause;\n    mode(\"ALARME\");\n    afficher(\"ALARME : \" + texte, \"Appuyez sur le bouton du boîtier pour acquitter\");\n    out.popup.push({ payload: \"ALARME : \" + texte });\n    historique(\"ALARME\", texte);\n    medecin(niveau, texte);\n}\n\nconst t = msg.topic;\nif (t === \"init\") {\n    s = nouvelEtat();\n    mode(\"OFF\");\n    afficher(\"Surveillance\", \"Rien à faire\");\n}\nelse if (t === \"seb/coeur/resultat\") {\n    const d = msg.payload;\n    if (!d || typeof d.classe !== \"string\") return null;\n    s.coeur = d.classe;\n    s.votesFA = (d.classe === \"fa\" && d.confiance >= R.seuilFA) ? s.votesFA + 1 : 0;\n    if (s.etat === \"SURVEILLANCE\" && s.votesFA >= R.votesFA && now >= s.pause) {\n        const pct = Math.round(d.confiance * 100);\n        s.etat = \"PRISE_RECOMMANDEE\"; s.debutReco = now; s.echeance = now + R.delai;\n        mode(\"RAPPEL\");\n        afficher(\"Fibrillation auriculaire détectée (\" + pct + \" %)\",\n                 \"Prenez la pilule prescrite par le cardiologue : il reste \" + mmss(R.delai));\n        out.popup.push({ payload: \"FA détectée (\" + pct + \" %) : prise du traitement recommandée\" });\n        historique(\"FA détectée\", pct + \" %, \" + d.bpm + \" bpm (\" + d.source + \")\");\n        medecin(\"INFO\", \"Épisode de FA détecté (\" + pct + \" %, \" + d.bpm + \" bpm). Prise du traitement recommandée.\");\n    }\n}\nelse if (t === \"seb/pilulier/resultat\") {\n    const d = msg.payload;\n    if (!d || typeof d.classe !== \"string\") return null;\n    const sur = d.confiance >= R.seuilGeste;\n    s.votesPrise = (d.classe === \"prise\" && sur) ? s.votesPrise + 1 : 0;\n    s.votesChute = (d.classe === \"chute\" && sur) ? s.votesChute + 1 : 0;\n\n    if (s.votesChute === 2 && s.etat !== \"ALARME\") {\n        alarme(\"chute\", \"le pilulier est tombé, vérifier les médicaments\", \"IMPORTANT\");\n    }\n    else if (s.votesPrise === 2) {                  // 1 geste de prise (2 fenetres de suite)\n        if (s.etat === \"PRISE_RECOMMANDEE\") {\n            const apres = mmss(now - s.debutReco);\n            s.etat = \"SUIVI\"; s.finSuivi = now + R.suivi;\n            mode(\"OFF\");\n            afficher(\"Prise confirmée par le pilulier\", \"Surveillance du rythme pendant \" + mmss(R.suivi));\n            historique(\"Prise confirmée\", apres + \" après la recommandation\");\n            medecin(\"INFO\", \"Prise du traitement confirmée par le pilulier, \" + apres + \" après la détection.\");\n        }\n        else if (s.etat === \"SUIVI\") {\n            alarme(\"double\", \"deuxième prise détectée (risque de surdosage)\", \"URGENT\");\n        }\n        else if (s.etat === \"SURVEILLANCE\") {\n            historique(\"Prise hors recommandation\", \"geste de prise sans FA détectée\");\n            medecin(\"INFO\", \"Pilulier ouvert pour une prise alors qu'aucune FA n'était détectée.\");\n        }\n    }\n}\nelse if (t === \"tick\") {\n    if (s.etat === \"PRISE_RECOMMANDEE\") {\n        if (now >= s.echeance) alarme(\"oubli\", \"pilule non prise \" + mmss(R.delai) + \" après la détection de FA\", \"URGENT\");\n        else out.consigne.push({ payload: \"Prenez la pilule prescrite par le cardiologue : il reste \" + mmss(s.echeance - now) });\n    }\n    else if (s.etat === \"SUIVI\") {\n        if (now >= s.finSuivi) {\n            if (s.coeur === \"fa\") alarme(\"fa_persistante\", \"FA toujours présente après la prise\", \"URGENT\");\n            else {\n                s.etat = \"SURVEILLANCE\";\n                afficher(\"Surveillance\", \"Rythme revenu à la normale\");\n                historique(\"Fin du suivi\", \"dernier résultat : \" + (s.coeur || \"aucun\"));\n                medecin(\"INFO\", \"Fin du suivi après la prise : rythme \" + (s.coeur || \"non mesuré\") + \".\");\n            }\n        }\n        else out.consigne.push({ payload: \"Surveillance du rythme après la prise : encore \" + mmss(s.finSuivi - now) });\n    }\n}\nelse if (t === \"seb/bouton\" || t === \"dashboard\") {\n    if (msg.payload === \"appuye\" && s.etat === \"ALARME\") {\n        const source = t === \"dashboard\" ? \"depuis le dashboard\" : \"par le bouton du boîtier\";\n        s.etat = \"SURVEILLANCE\"; s.pause = now + R.delai; s.votesFA = 0;\n        mode(\"OFF\");\n        afficher(\"Alarme acquittée\", \"Pas de nouvelle recommandation pendant \" + mmss(R.delai));\n        historique(\"Alarme acquittée\", source);\n        medecin(\"INFO\", \"Alarme (\" + s.cause + \") acquittée \" + source + \".\");\n    }\n}\n\ncontext.set(\"s\", s);\nnode.status({ fill: s.etat === \"ALARME\" ? \"red\" : (s.etat === \"SURVEILLANCE\" ? \"green\" : \"yellow\"), shape: \"dot\", text: s.etat });\nreturn [out.mode, out.etat, out.consigne, out.popup, out.histo, out.medecin];",
+  "func": "// SURVEILLANCE -> (FA detectee) -> PRISE_RECOMMANDEE -> (geste \"prise\") -> SUIVI -> SURVEILLANCE\n//                                         |                                  |\n//                         delai depasse : ALARME (oubli)       2e prise : ALARME (double prise)\n// Pilulier tombe : ALARME a tout moment.  Bouton : acquitte l'ALARME.\nconst now = Date.now();\nconst R = {\n    seuilFA:    flow.get(\"pc_seuilFA\") ?? 0.80,       // confiance mini pour la FA\n    votesFA:    flow.get(\"pc_votesFA\") ?? 2,          // resultats FA de suite (vote)\n    delai:      (flow.get(\"pc_delai\") ?? 2) * 60000,  // temps pour prendre la pilule\n    seuilGeste: flow.get(\"pc_seuilGeste\") ?? 0.80,    // confiance mini pour un geste\n    suivi:      (flow.get(\"pc_suivi\") ?? 2) * 60000   // surveillance apres la prise\n};\nconst nouvelEtat = () => ({ etat: \"SURVEILLANCE\", votesFA: 0, votesPrise: 0, dernierePrise: 0, gesteCompte: false,\n                            echeance: 0, finSuivi: 0, debutReco: 0, coeur: \"\", pause: 0, cause: \"\" });\nconst ECART_GESTE = 5000;   // ms sans fenetre \"prise\" sure = le geste de prise est termine\nlet s = context.get(\"s\") || nouvelEtat();\n\nconst out = { mode: [], etat: [], consigne: [], popup: [], histo: [], medecin: [] };\nconst heure = () => new Date().toLocaleTimeString(\"fr-FR\");\nconst mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + \" min \" + String(t % 60).padStart(2, \"0\") + \" s\"; };\nconst historique = (e, d) => out.histo.push({ payload: { Heure: heure(), \"Événement\": e, \"Détail\": d || \"\" } });\nconst medecin = (niveau, m) => out.medecin.push({ payload: { Heure: heure(), Niveau: niveau, Message: m } });\nconst mode = m => out.mode.push({ payload: m });\nconst afficher = (e, c) => { out.etat.push({ payload: e }); out.consigne.push({ payload: c }); };\nfunction alarme(cause, texte, niveau) {\n    s.etat = \"ALARME\"; s.cause = cause;\n    mode(\"ALARME\");\n    afficher(\"ALARME : \" + texte, \"Appuyez sur le bouton du boîtier pour acquitter\");\n    out.popup.push({ payload: \"ALARME : \" + texte });\n    historique(\"ALARME\", texte);\n    medecin(niveau, texte);\n}\n\nconst t = msg.topic;\nif (t === \"init\") {\n    s = nouvelEtat();\n    mode(\"OFF\");\n    afficher(\"Surveillance\", \"Rien à faire\");\n}\nelse if (t === \"seb/coeur/resultat\") {\n    const d = msg.payload;\n    if (!d || typeof d.classe !== \"string\") return null;\n    s.coeur = d.classe;\n    s.votesFA = (d.classe === \"fa\" && d.confiance >= R.seuilFA) ? s.votesFA + 1 : 0;\n    if (s.etat === \"SURVEILLANCE\" && s.votesFA >= R.votesFA && now >= s.pause) {\n        const pct = Math.round(d.confiance * 100);\n        s.etat = \"PRISE_RECOMMANDEE\"; s.debutReco = now; s.echeance = now + R.delai;\n        mode(\"RAPPEL\");\n        afficher(\"Fibrillation auriculaire détectée (\" + pct + \" %)\",\n                 \"Prenez la pilule prescrite par le cardiologue : il reste \" + mmss(R.delai));\n        out.popup.push({ payload: \"FA détectée (\" + pct + \" %) : prise du traitement recommandée\" });\n        historique(\"FA détectée\", pct + \" %, \" + d.bpm + \" bpm (\" + d.source + \")\");\n        medecin(\"INFO\", \"Épisode de FA détecté (\" + pct + \" %, \" + d.bpm + \" bpm). Prise du traitement recommandée.\");\n    }\n}\nelse if (t === \"seb/pilulier/resultat\") {\n    const d = msg.payload;\n    if (!d || typeof d.classe !== \"string\") return null;\n    const sur = d.confiance >= R.seuilGeste;\n    const prise = d.classe === \"prise\" && sur;\n    s.votesPrise = prise ? s.votesPrise + 1 : 0;\n    // Un geste de prise dure plusieurs secondes (plusieurs fenetres). Une fenetre mal classee\n    // au milieu ne doit pas faire compter le MEME geste deux fois : un nouveau geste commence\n    // seulement apres ECART_GESTE ms sans aucune fenetre \"prise\" sure.\n    if (prise) {\n        if (now - (s.dernierePrise || 0) > ECART_GESTE) s.gesteCompte = false;\n        s.dernierePrise = now;\n    }\n\n    // Une chute dure une fraction de seconde : sur la carte, UNE seule fenetre de 2 s\n    // est tres sure (les suivantes melangent l'impact et le ramassage du pilulier).\n    // On declenche donc des la 1re fenetre sure (une prise, elle, en demande 2 de suite).\n    if (d.classe === \"chute\" && sur && s.etat !== \"ALARME\") {\n        alarme(\"chute\", \"le pilulier est tombé, vérifier les médicaments\", \"IMPORTANT\");\n    }\n    else if (s.votesPrise >= 2 && !s.gesteCompte) {  // 1 geste de prise (2 fenetres de suite)\n        s.gesteCompte = true;\n        if (s.etat === \"PRISE_RECOMMANDEE\") {\n            const apres = mmss(now - s.debutReco);\n            s.etat = \"SUIVI\"; s.finSuivi = now + R.suivi;\n            mode(\"OFF\");\n            afficher(\"Prise confirmée par le pilulier\", \"Surveillance du rythme pendant \" + mmss(R.suivi));\n            historique(\"Prise confirmée\", apres + \" après la recommandation\");\n            medecin(\"INFO\", \"Prise du traitement confirmée par le pilulier, \" + apres + \" après la détection.\");\n        }\n        else if (s.etat === \"SUIVI\") {\n            alarme(\"double\", \"deuxième prise détectée (risque de surdosage)\", \"URGENT\");\n        }\n        else if (s.etat === \"SURVEILLANCE\") {\n            historique(\"Prise hors recommandation\", \"geste de prise sans FA détectée\");\n            medecin(\"INFO\", \"Pilulier ouvert pour une prise alors qu'aucune FA n'était détectée.\");\n        }\n    }\n}\nelse if (t === \"tick\") {\n    if (s.etat === \"PRISE_RECOMMANDEE\") {\n        if (now >= s.echeance) alarme(\"oubli\", \"pilule non prise \" + mmss(R.delai) + \" après la détection de FA\", \"URGENT\");\n        else out.consigne.push({ payload: \"Prenez la pilule prescrite par le cardiologue : il reste \" + mmss(s.echeance - now) });\n    }\n    else if (s.etat === \"SUIVI\") {\n        if (now >= s.finSuivi) {\n            if (s.coeur === \"fa\") alarme(\"fa_persistante\", \"FA toujours présente après la prise\", \"URGENT\");\n            else {\n                s.etat = \"SURVEILLANCE\";\n                afficher(\"Surveillance\", \"Rythme revenu à la normale\");\n                historique(\"Fin du suivi\", \"dernier résultat : \" + (s.coeur || \"aucun\"));\n                medecin(\"INFO\", \"Fin du suivi après la prise : rythme \" + (s.coeur || \"non mesuré\") + \".\");\n            }\n        }\n        else out.consigne.push({ payload: \"Surveillance du rythme après la prise : encore \" + mmss(s.finSuivi - now) });\n    }\n}\nelse if (t === \"seb/bouton\" || t === \"dashboard\") {\n    if (msg.payload === \"appuye\" && s.etat === \"ALARME\") {\n        const source = t === \"dashboard\" ? \"depuis le dashboard\" : \"par le bouton du boîtier\";\n        s.etat = \"SURVEILLANCE\"; s.pause = now + R.delai; s.votesFA = 0;\n        mode(\"OFF\");\n        afficher(\"Alarme acquittée\", \"Pas de nouvelle recommandation pendant \" + mmss(R.delai));\n        historique(\"Alarme acquittée\", source);\n        medecin(\"INFO\", \"Alarme (\" + s.cause + \") acquittée \" + source + \".\");\n    }\n}\n\ncontext.set(\"s\", s);\nnode.status({ fill: s.etat === \"ALARME\" ? \"red\" : (s.etat === \"SURVEILLANCE\" ? \"green\" : \"yellow\"), shape: \"dot\", text: s.etat });\nreturn [out.mode, out.etat, out.consigne, out.popup, out.histo, out.medecin];",
   "outputs": 6,
   "timeout": 0,
   "noerr": 0,
@@ -838,7 +840,8 @@
    [
     "pc00000000000118",
     "pc00000000000119",
-    "pc00000000000123"
+    "pc00000000000123",
+    "pc00000000000159"
    ]
   ]
  },
@@ -981,7 +984,8 @@
    [
     "pc00000000000123",
     "pc00000000000119",
-    "pc00000000000121"
+    "pc00000000000121",
+    "pc00000000000159"
    ]
   ]
  },
@@ -1495,7 +1499,7 @@
   "type": "function",
   "z": "pc00000000000tab",
   "name": "Simuler l'IA cardiaque",
-  "func": "// 3 resultats a 0,3 s d'intervalle, comme le Noeud cardiaque\nfor (let i = 0; i < 3; i++) setTimeout(() => node.send({ topic: \"seb/coeur/resultat\", payload: msg.payload }), i * 300);\nreturn null;",
+  "func": "// 5 resultats tres rapproches (50 ms) : meme si le vrai Noeud cardiaque envoie\n// ses propres resultats en meme temps, au moins 2 resultats de test se suivent.\nfor (let i = 0; i < 5; i++) setTimeout(() => node.send({ topic: \"seb/coeur/resultat\", payload: msg.payload }), i * 50);\nreturn null;",
   "outputs": 1,
   "timeout": 0,
   "noerr": 0,
@@ -1508,7 +1512,8 @@
    [
     "pc00000000000118",
     "pc00000000000119",
-    "pc00000000000123"
+    "pc00000000000123",
+    "pc00000000000159"
    ]
   ]
  },
@@ -1517,7 +1522,7 @@
   "type": "function",
   "z": "pc00000000000tab",
   "name": "Simuler l'IA du pilulier",
-  "func": "// 3 resultats a 0,3 s d'intervalle, comme le Noeud pilulier\nfor (let i = 0; i < 3; i++) setTimeout(() => node.send({ topic: \"seb/pilulier/resultat\", payload: msg.payload }), i * 300);\nreturn null;",
+  "func": "// 5 resultats tres rapproches (50 ms) : meme si le vrai Noeud pilulier envoie\n// ses propres resultats en meme temps, au moins 2 resultats de test se suivent.\nfor (let i = 0; i < 5; i++) setTimeout(() => node.send({ topic: \"seb/pilulier/resultat\", payload: msg.payload }), i * 50);\nreturn null;",
   "outputs": 1,
   "timeout": 0,
   "noerr": 0,
@@ -1649,5 +1654,43 @@
     "pc00000000000154"
    ]
   ]
+ },
+ {
+  "id": "pc00000000000159",
+  "type": "function",
+  "z": "pc00000000000tab",
+  "name": "LED verte = rythme normal",
+  "func": "// LED verte du Noeud d'alarme : allumee UNIQUEMENT si l'IA cardiaque dit \"normal\".\n// Eteinte si FA, signal bruite, electrodes decollees, ou plus de resultat depuis 20 s.\nconst d = msg.payload;\nlet etat;\nif (d && typeof d === \"object\" && typeof d.classe === \"string\") {\n    etat = d.classe === \"normal\" ? \"ON\" : \"OFF\";      // resultat de l'IA cardiaque\n}\nelse if (d && typeof d === \"object\" && d.electrodes !== undefined) {\n    if (d.electrodes === \"ok\") return null;            // electrodes OK : rien a changer\n    etat = \"OFF\";                                      // electrodes decollees\n}\nelse {\n    etat = \"OFF\";                                      // demarrage, ou rien depuis 20 s\n}\nif (etat === context.get(\"etat\")) return null;         // on n'envoie que les changements\ncontext.set(\"etat\", etat);\nnode.status({ fill: etat === \"ON\" ? \"green\" : \"grey\", shape: \"dot\", text: \"LED verte \" + etat });\nreturn { payload: etat };",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 1280,
+  "y": 240,
+  "wires": [
+   [
+    "pc00000000000160"
+   ]
+  ]
+ },
+ {
+  "id": "pc00000000000160",
+  "type": "mqtt out",
+  "z": "pc00000000000tab",
+  "name": "",
+  "topic": "seb/led_verte/cmd",
+  "qos": "0",
+  "retain": "true",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "pc000000000broker",
+  "x": 1520,
+  "y": 240,
+  "wires": []
  }
 ]

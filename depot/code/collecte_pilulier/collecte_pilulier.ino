@@ -37,6 +37,20 @@ bool mpuEcrire(uint8_t reg, uint8_t valeur) {
   return Wire.endTransmission() == 0;
 }
 
+// Debloque le bus I2C : apres un choc ou un faux contact, le MPU6050 peut rester
+// bloque en tenant SDA a 0. Quelques impulsions sur SCL le liberent.
+void busI2CReparer() {
+  Wire.end();
+  pinMode(MPU_SDA, INPUT_PULLUP);
+  pinMode(MPU_SCL, OUTPUT_OPEN_DRAIN);
+  digitalWrite(MPU_SCL, HIGH);
+  for (int i = 0; i < 9 && digitalRead(MPU_SDA) == LOW; i++) {
+    digitalWrite(MPU_SCL, LOW);  delayMicroseconds(5);
+    digitalWrite(MPU_SCL, HIGH); delayMicroseconds(5);
+  }
+  Wire.begin(MPU_SDA, MPU_SCL, 400000);
+}
+
 bool mpuDemarrer() {
   if (!mpuEcrire(0x6B, 0x01)) return false;
   delay(50);
@@ -68,6 +82,7 @@ void setup() {
   while (!mpuDemarrer()) {
     Serial.println("MPU6050 introuvable : verifier le cablage (SDA 21, SCL 22, 3V3, GND)");
     delay(1000);
+    busI2CReparer();
   }
 #if MODE_CSV
   Serial.println("MPU6050 OK. Tapez r puis Entree pour enregistrer 10 s.");
@@ -95,8 +110,19 @@ void loop() {
   }
   Serial.println("FIN (copiez les lignes ci-dessus dans un fichier .csv)");
 #else
+  static int echecs = 0;
   while ((int32_t)(micros() - prochain) < 0) { }
   prochain += periode_us;
-  if (mpuLire(v)) Serial.printf("%.3f,%.3f,%.3f,%.2f,%.2f,%.2f\n", v[0], v[1], v[2], v[3], v[4], v[5]);
+  if (mpuLire(v)) {
+    echecs = 0;
+    Serial.printf("%.3f,%.3f,%.3f,%.2f,%.2f,%.2f\n", v[0], v[1], v[2], v[3], v[4], v[5]);
+  }
+  else if (++echecs >= 10) {                       // 0,2 s sans reponse : on relance le capteur
+    echecs = 0;
+    busI2CReparer();
+    Serial.println(mpuDemarrer() ? "MPU6050 relance" : "MPU6050 ne repond plus : verifier les fils (SDA 21, SCL 22, 3V3, GND)");
+    delay(500);
+    prochain = micros();
+  }
 #endif
 }

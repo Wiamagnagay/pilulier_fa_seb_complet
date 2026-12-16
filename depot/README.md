@@ -30,8 +30,10 @@ code/
   esp32_alarme/      esp32_alarme.ino                                   partie 2
   collecte_ecg/      collecte_ecg.ino + detecteur_r.h
   collecte_pilulier/ collecte_pilulier.ino
+  test_ad8232/       test_ad8232.ino (verifier les electrodes et le cablage)
 outils/
   ecg_vers_edgeimpulse.py      PhysioNet Challenge 2017 -> Edge Impulse
+  enregistrer_gestes.py        gestes du pilulier -> Edge Impulse (sans data forwarder)
 node-red/
   flow_nodered_seb.json        partie 1
   flow_tinyml_pilulier.json    partie 2

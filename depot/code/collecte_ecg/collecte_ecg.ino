@@ -27,10 +27,12 @@
 #define FS           250
 #define RR_MIN       200
 #define RR_MAX       2500
+#define ANTI_REBOND  50       // electrodes : etat stable pendant 0,2 s (comme esp32_cardiaque)
 
 DetecteurR detecteur(FS);
 int rrPrecedent = -1;
 bool electrodesOK = false;
+int rebond = 0;
 
 void setup() {
   Serial.begin(115200);
@@ -45,13 +47,18 @@ void loop() {
   while ((int32_t)(micros() - prochain) < 0) { }
   prochain += 1000000UL / FS;                      // 4 ms
 
+  // Electrodes, avec anti-rebond de 0,2 s (memes regles que esp32_cardiaque.ino)
   bool ok = digitalRead(LO_PLUS_PIN) == LOW && digitalRead(LO_MOINS_PIN) == LOW;
-  if (!ok) {                                       // electrode decollee : on recommence
-    if (electrodesOK) { detecteur.reinitialiser(); rrPrecedent = -1; }
-    electrodesOK = false;
-    return;
+  if (ok != electrodesOK) {
+    if (++rebond >= ANTI_REBOND) {
+      rebond = 0;
+      electrodesOK = ok;
+      detecteur.reinitialiser();                   // on recommence a chaque changement
+      rrPrecedent = -1;
+    }
   }
-  electrodesOK = true;
+  else rebond = 0;
+  if (!electrodesOK) return;                       // electrode decollee : rien a envoyer
 
   int x = analogRead(ECG_PIN);
 

@@ -37,9 +37,9 @@
 #include "demo_ecg.h"
 
 // ---------- A MODIFIER ----------
-const char *ssid        = "iot";
-const char *password    = "iotisis;";
-const char *mqtt_server = "172.18.32.44";   // IP de la Raspberry
+const char *ssid        = "xxxx";
+const char *password    = "xxxx";
+const char *mqtt_server = "192.168.X.X";   // IP de la Raspberry
 
 #define MQTT_CLIENT_ID "ESP32_Cardiaque_SEB"
 #define TOPIC_RESULTAT "seb/coeur/resultat"
@@ -52,6 +52,7 @@ const char *mqtt_server = "172.18.32.44";   // IP de la Raspberry
 #define LO_PLUS_PIN  34
 #define LO_MOINS_PIN 35
 #define FS           250       // Hz : 1 echantillon toutes les 4 ms
+#define ANTI_REBOND  50        // electrodes : etat stable pendant 50 echantillons (0,2 s)
 
 // ---------- IA ----------
 #define RR_MIN        200      // ms (memes bornes que le script Python)
@@ -112,6 +113,8 @@ void tacheECG(void *param) {
   static float rr[NB_BATTEMENTS], drr[NB_BATTEMENTS];
   int index = 0, nbRR = 0, compteur = 0, rrPrecedent = -1;
   int clip = -1;
+  int rebond = 0;                 // anti-rebond des broches LO+ / LO-
+  uint32_t dernierRappel = 0;     // message "electrode decollee" toutes les 5 s
   uint32_t posClip = 0;
   int sousEchantillon = 0;
 
@@ -151,13 +154,28 @@ void tacheECG(void *param) {
 #endif
     }
     else {
-      bool ok = digitalRead(LO_PLUS_PIN) == LOW && digitalRead(LO_MOINS_PIN) == LOW;
+      // Electrodes : LO+ et LO- passent a 1 quand une electrode ne touche plus la peau.
+      // Anti-rebond : on ne change d'etat que si la lecture reste la meme pendant 0,2 s,
+      // pour ne pas tout recommencer a chaque petit faux contact.
+      int loPlus = digitalRead(LO_PLUS_PIN), loMoins = digitalRead(LO_MOINS_PIN);
+      bool ok = (loPlus == LOW && loMoins == LOW);
       if (ok != electrodesOK) {
-        electrodesOK = ok;
-        Serial.println(ok ? "[ECG] Electrodes OK" : "[ECG] Electrode decollee : analyse en pause");
-        recommencer();
+        if (++rebond >= ANTI_REBOND) {
+          rebond = 0;
+          electrodesOK = ok;
+          recommencer();
+          if (ok) Serial.println("[ECG] Electrodes OK : analyse en cours (20 battements avant le 1er resultat)");
+          dernierRappel = millis() - 5000;              // affiche tout de suite si decollee
+        }
       }
-      if (!ok) continue;
+      else rebond = 0;
+      if (!electrodesOK) {
+        if (millis() - dernierRappel >= 5000) {         // rappel toutes les 5 s
+          dernierRappel = millis();
+          Serial.printf("[ECG] Electrode decollee : analyse en pause (LO+=%d, LO-=%d)\n", loPlus, loMoins);
+        }
+        continue;
+      }
       x = analogRead(ECG_PIN);
     }
 

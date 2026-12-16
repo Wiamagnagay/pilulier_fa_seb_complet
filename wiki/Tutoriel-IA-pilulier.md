@@ -67,7 +67,17 @@ Réglages du capteur, identiques dans le sketch de collecte et dans le sketch fi
    Connectez-vous, choisissez `pilulier_seb`, et nommez les axes **`accX,accY,accZ,gyrX,gyrY,gyrZ`**.
 4. Dans **Data acquisition**, l'ESP32 apparaît comme appareil connecté.
 
-Sans data forwarder : `MODE_CSV 1`, tapez `r` dans le moniteur série, copiez les 10 s affichées dans `prise.01.csv`, puis **Upload data**.
+**Sans data forwarder** (par exemple si `npm install -g edge-impulse-cli` échoue sous Windows avec une erreur `node-gyp` / `Visual Studio`) : utilisez le script Python `outils/enregistrer_gestes.py`. Gardez `collecte_pilulier.ino` en `MODE_CSV 0` et fermez le moniteur série, puis :
+
+```
+pip install pyserial
+python enregistrer_gestes.py --liste
+python enregistrer_gestes.py --port COM5 --label prise --nombre 40
+```
+
+Sans droits administrateur, `pip install --user pyserial` suffit ; ou bien copiez le dossier `serial` de pyserial (licence BSD) à côté du script, et il n'y a rien à installer.
+
+Le script enregistre 10 s à chaque appui sur Entrée (`s` supprime le dernier enregistrement, `q` arrête ; `--continu` enchaîne sans appuyer). Il écrit un fichier `label.date_numéro.json` par enregistrement dans `gestes_pilulier/`. Dans Edge Impulse : **Data acquisition → Add data → Upload data → Select a folder**, catégorie **Automatically split between training and testing**, label **Infer from filename**. Les étapes 3 et 4 restent les mêmes (sauf « Perform train / test split », déjà fait à l'import).
 
 ---
 
@@ -83,6 +93,9 @@ Sans data forwarder : `MODE_CSV 1`, tapez `r` dans le moniteur série, copiez le
 | `chute` | lâcher le pilulier depuis la table ou la main sur un coussin (avant, côté, à l'envers) | environ 40 chutes |
 
 - **Personnes** : les 3 membres du groupe, chacun avec sa façon de faire. ✏️ À compléter : qui a fait quoi.
+- **Notre collecte** : avec le script `enregistrer_gestes.py`, **21 min 1 s** de données d'entraînement, soit 4 457 fenêtres.
+
+![Enregistrement des chutes](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/collecte_pilulier_script.png)
 - **Bonus « personne inconnue »** : une personne hors du groupe fait 10 prises et 5 chutes, enregistrées **directement dans la catégorie Testing** (jamais vues à l'entraînement).
 
 ---
@@ -141,7 +154,9 @@ Le bloc calcule, pour chaque axe, des statistiques (RMS, asymétrie, aplatisseme
 - `transport` : énergie autour de 2 Hz (rythme de la marche) ;
 - `prise` : rotations (gyroscope) plus fortes que pour le transport.
 
-> ✏️ À compléter : capture → `images/ia_pilulier_features.png`
+![Feature explorer](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_features.png)
+
+Comme prévu : `repos` est isolé, `chute` est à part (impact), `prise` et `transport` se chevauchent en partie. Traitement du signal sur la carte (estimation) : 50 ms, 3 Ko de RAM.
 
 ---
 
@@ -166,7 +181,13 @@ Le bloc calcule, pour chaque axe, des statistiques (RMS, asymétrie, aplatisseme
 | Axes | **Select suggested axes** (les RMS) |
 | Seuil d'anomalie | 0,3 (au-dessus, le dashboard affiche « geste inhabituel ») |
 
-> ✏️ À compléter : capture → `images/ia_pilulier_entrainement.png` ; précision de validation = ……… %
+![Entraînement](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_entrainement.png)
+
+![Validation](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_validation.png)
+
+![Anomalies](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_anomalie.png)
+
+Précision de validation (float32) = **97,2 %**, perte = **0,08**, AUC = 1,00. Le réseau reçoit **108 caractéristiques**.
 
 ---
 
@@ -174,7 +195,11 @@ Le bloc calcule, pour chaque axe, des statistiques (RMS, asymétrie, aplatisseme
 
 **Model testing → Classify all**.
 
-> ✏️ À compléter : précision = ……… % ; matrice de confusion → `images/ia_pilulier_confusion.png`
+![Test](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_test.png)
+
+![Matrice de confusion](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_confusion.png)
+
+Précision sur le jeu de test (float32) = **94,00 %**, AUC = 0,98. `repos` : 100 % ; `transport` : 93,9 % ; `chute` : 90,9 % (une chute signalée comme anomalie, score 0,41) ; `prise` : 88,4 % (9,5 % prises pour du transport).
 
 **Confusions attendues** (à adapter) :
 - **`prise` ↔ `transport`** : dans les deux cas, on soulève la boîte et on la déplace ; seules les rotations diffèrent.
@@ -189,12 +214,16 @@ Le bloc calcule, pour chaque axe, des statistiques (RMS, asymétrie, aplatisseme
 
 **Deployment**, cible **Espressif ESP-EYE (ESP32 240MHz)**, **EON Compiler** activé :
 
-> ✏️ À compléter :
+![float32](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_float32.png)
 
-| Version | Précision | Temps d'inférence | RAM | Flash |
+![int8](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_int8.png)
+
+| Version | Précision | Temps d'inférence (estimé) | RAM | Flash du réseau |
 |---|---|---|---|---|
-| Quantized (int8) | | | | |
-| Unoptimized (float32) | | | | |
+| Quantized (int8) | 93,22 % | 51 ms (50 + 1) | 3,2 Ko | 16,4 Ko |
+| Unoptimized (float32) | 94,00 % | 52 ms (50 + 2) | 3,2 Ko | 20,1 Ko |
+
+**Choix : int8** (18 % de flash en moins pour moins d'un point de précision perdu). Pour avoir la version int8, il faut cocher **Profile int8 model** dans les réglages avancés du classifieur avant l'entraînement.
 
 ---
 
@@ -216,10 +245,11 @@ Le bloc calcule, pour chaque axe, des statistiques (RMS, asymétrie, aplatisseme
 
 ## 11. Tester sur la carte
 
-Moniteur série, exemple de format :
-```
-[IA] prise (confiance 0.94) | inference 11.8 ms (DSP 7 + NN 4) | chute 0.01 prise 0.94 repos 0.03 transport 0.02 | anomalie 0.12
-```
+Moniteur série sur notre carte :
+
+![Inférence sur l'ESP32](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_serial.png)
+
+Temps mesuré : **14,8 ms** par analyse (traitement du signal 13 ms + réseau 1 ms).
 
 | Essai | Fois | Bien classé sur la carte | Edge Impulse (test) |
 |---|---|---|---|

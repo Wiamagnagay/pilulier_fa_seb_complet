@@ -88,6 +88,20 @@ bool mpuEcrire(uint8_t reg, uint8_t valeur) {
   return Wire.endTransmission() == 0;
 }
 
+// Debloque le bus I2C : apres un choc ou un faux contact, le MPU6050 peut rester
+// bloque en tenant SDA a 0. Quelques impulsions sur SCL le liberent.
+void busI2CReparer() {
+  Wire.end();
+  pinMode(MPU_SDA, INPUT_PULLUP);
+  pinMode(MPU_SCL, OUTPUT_OPEN_DRAIN);
+  digitalWrite(MPU_SCL, HIGH);
+  for (int i = 0; i < 9 && digitalRead(MPU_SDA) == LOW; i++) {
+    digitalWrite(MPU_SCL, LOW);  delayMicroseconds(5);
+    digitalWrite(MPU_SCL, HIGH); delayMicroseconds(5);
+  }
+  Wire.begin(MPU_SDA, MPU_SCL, 400000);
+}
+
 bool mpuDemarrer() {
   if (!mpuEcrire(0x6B, 0x01)) return false;   // reveil, horloge = gyroscope X
   vTaskDelay(pdMS_TO_TICKS(50));
@@ -136,6 +150,7 @@ void tacheMPU(void *param) {
     if (!mpuOK) {                                  // absent -> nouvel essai toutes les secondes
       if (millis() - dernierEssai < 1000) continue;
       dernierEssai = millis();
+      busI2CReparer();                             // au cas ou le bus I2C serait bloque
       if (mpuDemarrer()) {
         xSemaphoreTake(mutexTampon, portMAX_DELAY);
         indexEcriture = 0;

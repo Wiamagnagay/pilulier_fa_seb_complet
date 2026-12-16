@@ -12,11 +12,11 @@ Un soignant peut **acquitter l'alarme avec un bouton**. Une **LED verte** reste 
 
 Un troisième ESP32, relié en **I2C**, joue le rôle de **« valise de diagnostic »** : il affiche dans le moniteur série l'état de fonctionnement du système (capteur, WiFi, broker MQTT…).
 
-<img src="images/photo_prototype.jpg" alt="Photo du prototype" width="480">
+<img src="https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/photo_prototype.jpg" alt="Photo du prototype" width="480">
 
 *Le prototype : en haut, le Nœud de pilotage (LED d'alarme rouge, LED verte, buzzer, bouton) ; en bas, le Nœud Principal et le Nœud de diagnostic reliés en I2C ; à gauche, le capteur cardiaque DFRobot posé au bout du doigt.*
 
-![Dashboard Node-RED pendant une alarme](images/dashboard.png)
+![Dashboard Node-RED pendant une alarme](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/dashboard.png)
 *Le dashboard pendant un test : courbes du pouls et de la SpO2, alarme déclenchée (pouls > 100 bpm).*
 
 ---
@@ -39,7 +39,7 @@ Un troisième ESP32, relié en **I2C**, joue le rôle de **« valise de diagnost
 
 ## 1. Aperçu du projet (Project Overview)
 
-![Architecture du projet](images/architecture.png)
+![Architecture du projet](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/architecture.png)
 
 Le prototype repose sur **3 ESP32** et **1 Raspberry Pi** :
 
@@ -89,7 +89,7 @@ Le prototype repose sur **3 ESP32** et **1 Raspberry Pi** :
 ## 2. Prérequis
 
 **Côté PC : Arduino IDE et ESP32**
-- [Installer les cartes ESP32 dans Arduino IDE 2](https://randomnerdtutorials.com/installing-esp32-arduino-ide-2-0/). URL du gestionnaire de cartes : `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`. Voir aussi notre page [TP1 – Configuration de l'ESP32](TP1-Configuration-ESP32).
+- [Installer les cartes ESP32 dans Arduino IDE 2](https://randomnerdtutorials.com/installing-esp32-arduino-ide-2-0/). URL du gestionnaire de cartes : `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`. Voir aussi notre page [TP1 – Configuration de l'ESP32](https://github.com/Wiamagnagay/iotprojet/wiki/TP1-Configuration-ESP32).
 - [ESP32 MQTT – Publish and Subscribe with Arduino IDE](https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/)
 - [ESP32 with FreeRTOS (Arduino IDE) – Create Tasks](https://randomnerdtutorials.com/esp32-freertos-arduino-tasks/)
 - Bibliothèques Arduino à installer (Gestionnaire de bibliothèques) :
@@ -101,7 +101,7 @@ Le prototype repose sur **3 ESP32** et **1 Raspberry Pi** :
 - [Running Node-RED on Raspberry Pi](https://nodered.org/docs/getting-started/raspberrypi), ou [Getting Started with Node-RED on Raspberry Pi](https://randomnerdtutorials.com/getting-started-node-red-raspberry-pi/).
 - [FlowFuse Dashboard (Dashboard 2.0)](https://dashboard.flowfuse.com/getting-started.html) : dans Node-RED, menu → *Gérer la palette* → *Installer* → **`@flowfuse/node-red-dashboard`**. Attention, ce n'est pas l'ancien `node-red-dashboard`.
 
-Toutes les commandes d'installation sont détaillées dans la page [TP2 – MQTT et Node-RED](TP2-MQTT-et-Node-RED).
+Toutes les commandes d'installation sont détaillées dans la page [TP2 – MQTT et Node-RED](https://github.com/Wiamagnagay/iotprojet/wiki/TP2-MQTT-et-Node-RED).
 
 ---
 
@@ -127,7 +127,7 @@ Toutes les commandes d'installation sont détaillées dans la page [TP2 – MQTT
 
 ### Capteur → Nœud Principal → Nœud de diagnostic
 
-![Câblage capteur, Nœud Principal et Nœud de diagnostic](images/schema_principal_diagnostic.png)
+![Câblage capteur, Nœud Principal et Nœud de diagnostic](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/schema_principal_diagnostic.png)
 
 | De | Vers | Remarque |
 |---|---|---|
@@ -143,7 +143,7 @@ Toutes les commandes d'installation sont détaillées dans la page [TP2 – MQTT
 
 ### Nœud de pilotage
 
-![Câblage du Nœud de pilotage](images/schema_pilotage.png)
+![Câblage du Nœud de pilotage](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/schema_pilotage.png)
 
 | Broche ESP32 | Composant |
 |---|---|
@@ -213,7 +213,7 @@ Il **publie** `appuye` ou `relache` sur `seb/bouton` à chaque changement d'éta
 
 ### 5.4 Node-RED (Raspberry Pi)
 
-![Flow Node-RED](images/flow_node_red.png)
+![Flow Node-RED](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/flow_node_red.png)
 
 Le flow ([`depot/node-red/flow_nodered_seb.json`](https://github.com/Wiamagnagay/iotprojet/blob/main/depot/node-red/flow_nodered_seb.json)) comporte 3 parties :
 
