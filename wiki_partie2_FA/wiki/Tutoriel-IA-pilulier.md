@@ -41,7 +41,7 @@ SEN-MPU6050 (6 axes, 50 Hz) → fenêtre de 2 s glissante (toutes les 0,5 s)
 ## 1. Prérequis et montage
 
 - Compte Edge Impulse, Node.js, puis `npm install -g edge-impulse-cli`
-- Câblage : VCC → 3V3, GND → GND, SDA → IO21, SCL → IO22 (voir la [page du projet](TinyML-Pilulier-cardiaque#4-matériel-et-câblage))
+- Câblage : VCC → 3V3, GND → GND, SDA → IO21, SCL → IO22 (voir la [page du projet](TinyML-Pilulier-cardiaque#a-matériel-et-câblage))
 - Le module est **collé au fond du pilulier**, toujours dans le même sens, avec des fils souples de 50 cm à 1 m
 - Des bonbons dans les compartiments, et un coussin ou un tapis pour les chutes
 
@@ -92,10 +92,10 @@ Le script enregistre 10 s à chaque appui sur Entrée (`s` supprime le dernier e
 | `transport` | marcher en tenant le pilulier, le mettre dans une poche ou un sac, monter un escalier | 5 min au total |
 | `chute` | lâcher le pilulier depuis la table ou la main sur un coussin (avant, côté, à l'envers) | environ 40 chutes |
 
-- **Personnes** : les 3 membres du groupe, chacun avec sa façon de faire. ✏️ À compléter : qui a fait quoi.
+- **Personnes** : chaque geste a été enregistré par un membre du groupe : `repos` et `transport` par **Lucas Rodriguez**, `prise` par **Wiam Agnagay**, `chute` par **Aya Fettah**.
 - **Notre collecte** : avec le script `enregistrer_gestes.py`, **21 min 1 s** de données d'entraînement, soit 4 457 fenêtres.
 
-![Enregistrement des chutes](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/collecte_pilulier_script.png)
+![Enregistrement des chutes](images/collecte_pilulier_script.png)
 - **Bonus « personne inconnue »** : une personne hors du groupe fait 10 prises et 5 chutes, enregistrées **directement dans la catégorie Testing** (jamais vues à l'entraînement).
 
 ---
@@ -154,7 +154,7 @@ Le bloc calcule, pour chaque axe, des statistiques (RMS, asymétrie, aplatisseme
 - `transport` : énergie autour de 2 Hz (rythme de la marche) ;
 - `prise` : rotations (gyroscope) plus fortes que pour le transport.
 
-![Feature explorer](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_features.png)
+![Feature explorer](images/ia_pilulier_features.png)
 
 Comme prévu : `repos` est isolé, `chute` est à part (impact), `prise` et `transport` se chevauchent en partie. Traitement du signal sur la carte (estimation) : 50 ms, 3 Ko de RAM.
 
@@ -181,11 +181,11 @@ Comme prévu : `repos` est isolé, `chute` est à part (impact), `prise` et `tra
 | Axes | **Select suggested axes** (les RMS) |
 | Seuil d'anomalie | 0,3 (au-dessus, le dashboard affiche « geste inhabituel ») |
 
-![Entraînement](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_entrainement.png)
+![Entraînement](images/ia_pilulier_entrainement.png)
 
-![Validation](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_validation.png)
+![Validation](images/ia_pilulier_validation.png)
 
-![Anomalies](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_anomalie.png)
+![Anomalies](images/ia_pilulier_anomalie.png)
 
 Précision de validation (float32) = **97,2 %**, perte = **0,08**, AUC = 1,00. Le réseau reçoit **108 caractéristiques**.
 
@@ -195,9 +195,9 @@ Précision de validation (float32) = **97,2 %**, perte = **0,08**, AUC = 1,00. L
 
 **Model testing → Classify all**.
 
-![Test](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_test.png)
+![Test](images/ia_pilulier_test.png)
 
-![Matrice de confusion](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_confusion.png)
+![Matrice de confusion](images/ia_pilulier_confusion.png)
 
 Précision sur le jeu de test (float32) = **94,00 %**, AUC = 0,98. `repos` : 100 % ; `transport` : 93,9 % ; `chute` : 90,9 % (une chute signalée comme anomalie, score 0,41) ; `prise` : 88,4 % (9,5 % prises pour du transport).
 
@@ -214,9 +214,9 @@ Précision sur le jeu de test (float32) = **94,00 %**, AUC = 0,98. `repos` : 100
 
 **Deployment**, cible **Espressif ESP-EYE (ESP32 240MHz)**, **EON Compiler** activé :
 
-![float32](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_float32.png)
+![float32](images/ia_pilulier_float32.png)
 
-![int8](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_int8.png)
+![int8](images/ia_pilulier_int8.png)
 
 | Version | Précision | Temps d'inférence (estimé) | RAM | Flash du réseau |
 |---|---|---|---|---|
@@ -247,7 +247,7 @@ Précision sur le jeu de test (float32) = **94,00 %**, AUC = 0,98. `repos` : 100
 
 Moniteur série sur notre carte :
 
-![Inférence sur l'ESP32](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_serial.png)
+![Inférence sur l'ESP32](images/ia_pilulier_serial.png)
 
 Temps mesuré : **14,8 ms** par analyse (traitement du signal 13 ms + réseau 1 ms).
 

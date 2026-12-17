@@ -47,7 +47,7 @@ Une personne âgée qui vit seule souffre de **fibrillation auriculaire (FA) par
 
 ## 2. Architecture mise à jour
 
-![Architecture TinyML](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/architecture_pilulier.png)
+![Architecture TinyML](images/architecture_pilulier.png)
 
 **Ce qui change par rapport à la partie 1 :**
 - **Bloc TinyML** : chaque capteur a son propre ESP32 qui fait tourner **sa propre IA** (Edge Impulse, bibliothèque Arduino int8). Le Raspberry Pi ne fait aucun calcul d'IA : il reçoit les résultats et orchestre le scénario.
@@ -102,7 +102,7 @@ Il n'existe **pas de jeu de données open source** avec un capteur placé **dans
 | Enregistrement | `collecte_pilulier.ino` sur l'ESP32 n°2 + notre script `depot/outils/enregistrer_gestes.py` (enregistrements de 10 s, label dans le nom du fichier). Le script remplace le *data forwarder* d'Edge Impulse, qui ne s'installait pas sur les PC de l'école sans droits administrateur |
 | Pilules | des bonbons dans les compartiments ; chutes sur un coussin |
 | Quantité | **21 min 1 s** de données d'entraînement, soit **4 457 fenêtres** de 2 s ; séparation automatique ≈ 80 / 20 à l'import |
-| Personnes | ✏️ À compléter : qui a enregistré quels gestes |
+| Personnes | `repos` et `transport` : Lucas Rodriguez ; `prise` : Wiam Agnagay ; `chute` : Aya Fettah |
 
 | Classe | Protocole |
 |---|---|
@@ -111,7 +111,7 @@ Il n'existe **pas de jeu de données open source** avec un capteur placé **dans
 | `transport` | marcher en le tenant, le mettre dans une poche ou un sac, monter un escalier |
 | `chute` | le lâcher sur un coussin depuis la table ou la main (à plat, sur le côté, à l'envers) ; chaque enregistrement est ensuite découpé (*Split sample*, 2 s) autour de l'impact |
 
-![Enregistrement des chutes avec le script](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/collecte_pilulier_script.png)
+![Enregistrement des chutes avec le script](images/collecte_pilulier_script.png)
 
 *Enregistrement des chutes : un fichier JSON au format Edge Impulse par enregistrement de 10 s.*
 
@@ -135,17 +135,17 @@ Il n'existe **pas de jeu de données open source** avec un capteur placé **dans
 
 **Explorateur de caractéristiques**
 
-![Feature explorer – IA cardiaque](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_features.png)
+![Feature explorer – IA cardiaque](images/ia_coeur_features.png)
 
 Les ECG `normal` (vert) forment un groupe serré : le rythme est régulier, donc `drr` reste proche de 0 et la moyenne de `rr` est stable. Les ECG `fa` (orange) sont beaucoup plus étalés, avec des `rr` plus courts (cœur plus rapide) et irréguliers. Les ECG `bruit` (bleu) sont dispersés et chevauchent en partie la FA : les faux battements créés par le bruit rendent eux aussi les intervalles irréguliers.
 
 **Entraînement – matrice de confusion (validation, int8) : précision 88,8 %, perte 0,37**
 
-![Entraînement – IA cardiaque](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_entrainement.png)
+![Entraînement – IA cardiaque](images/ia_coeur_entrainement.png)
 
 **Test sur 456 ECG jamais vus – matrice de confusion : précision 86,79 %** (version float32 ; `uncertain` = aucune classe au-dessus du seuil de confiance)
 
-![Test – IA cardiaque](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_test.png)
+![Test – IA cardiaque](images/ia_coeur_test.png)
 
 | Réalité ↓ / prédiction → | bruit | fa | normal | incertain | F1 |
 |---|---|---|---|---|---|
@@ -178,25 +178,25 @@ Le menu de gauche montre la chaîne complète : *Create impulse → Spectral fea
 
 **Explorateur de caractéristiques** (21 min de données, 4 457 fenêtres)
 
-![Feature explorer – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_features.png)
+![Feature explorer – IA du pilulier](images/ia_pilulier_features.png)
 
 `repos` (vert) forme des groupes isolés : le pilulier ne bouge pas. `chute` (bleu) est à part grâce à l'énergie très forte de l'impact. `prise` (orange) et `transport` (rouge) se chevauchent en partie : dans les deux cas, on soulève et on déplace la boîte.
 
 **Entraînement – réseau et matrice de confusion (validation, float32) : précision 97,2 %, perte 0,08**
 
-![Entraînement – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_entrainement.png)
+![Entraînement – IA du pilulier](images/ia_pilulier_entrainement.png)
 
-![Métriques de validation – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_validation.png)
+![Métriques de validation – IA du pilulier](images/ia_pilulier_validation.png)
 
 **Détection d'anomalies (K-means)**
 
-![Anomalies – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_anomalie.png)
+![Anomalies – IA du pilulier](images/ia_pilulier_anomalie.png)
 
 **Test sur des gestes jamais vus – matrice de confusion : précision 94,0 %** (float32)
 
-![Test – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_test.png)
+![Test – IA du pilulier](images/ia_pilulier_test.png)
 
-![Matrice de confusion – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_confusion.png)
+![Matrice de confusion – IA du pilulier](images/ia_pilulier_confusion.png)
 
 | Réalité ↓ / prédiction → | chute | prise | repos | transport | anomalie | F1 |
 |---|---|---|---|---|---|---|
@@ -219,13 +219,13 @@ Le menu de gauche montre la chaîne complète : *Create impulse → Spectral fea
 
 **IA cardiaque – int8**
 
-![Performances int8 – IA cardiaque](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_int8.png)
+![Performances int8 – IA cardiaque](images/ia_coeur_int8.png)
 
 **IA du pilulier – float32 et int8**
 
-![Performances float32 – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_float32.png)
+![Performances float32 – IA du pilulier](images/ia_pilulier_float32.png)
 
-![Performances int8 – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_int8.png)
+![Performances int8 – IA du pilulier](images/ia_pilulier_int8.png)
 
 | | IA cardiaque (int8) | IA du pilulier (float32) | IA du pilulier (int8) |
 |---|---|---|---|
@@ -240,7 +240,7 @@ Le menu de gauche montre la chaîne complète : *Create impulse → Spectral fea
 
 **Nœud pilulier** – moniteur série (une ligne `[IA]` toutes les 0,5 s) :
 
-![Inférence sur l'ESP32 – IA du pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_serial.png)
+![Inférence sur l'ESP32 – IA du pilulier](images/ia_pilulier_serial.png)
 
 On voit le pilulier transporté (`transport` 0,96 à 0,99), posé (`repos` 1,00), puis lâché (`chute` 1,00). Les fenêtres suivantes mélangent l'impact et le moment où on ramasse le pilulier (confiances de 0,5 à 0,9). C'est ce qui nous a fait changer la règle de la chute dans Node-RED : **une seule** fenêtre `chute` sûre suffit à déclencher l'alarme.
 
@@ -276,7 +276,7 @@ Les identifiants WiFi et l'adresse du broker sont remplacés par `xxxx` et `192.
 
 ### Flow Node-RED
 
-![Flow Node-RED](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/flow_pilulier.png)
+![Flow Node-RED](images/flow_pilulier.png)
 
 **États du scénario** (nœud « Scénario de traitement »)
 
@@ -339,7 +339,7 @@ Des nœuds **TEST** permettent de vérifier tout le scénario sans ESP32. Chaque
 | Raspberry Pi | Mosquitto + Node-RED |
 
 ### Nœud cardiaque et Nœud pilulier
-![Câblage des capteurs](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/schema_capteurs.png)
+![Câblage des capteurs](images/schema_capteurs.png)
 
 | AD8232 | ESP32 n°1 | | SEN-MPU6050 | ESP32 n°2 |
 |---|---|---|---|---|
@@ -349,12 +349,18 @@ Des nœuds **TEST** permettent de vérifier tout le scénario sans ESP32. Chaque
 | LO+ | IO34 (A2) | | SCL | IO22 |
 | LO- | IO35 (A3) | | AD0 | non branché ou GND (adresse 0x68) |
 
+| Nœud cardiaque (ESP32 n°1 + AD8232) | Nœud pilulier (ESP32 n°2 + SEN-MPU6050) |
+|---|---|
+| <img src="images/photo_noeud_cardiaque.jpg" alt="Nœud cardiaque" width="380"> | <img src="images/photo_noeud_pilulier.jpg" alt="Nœud pilulier" width="380"> |
+
 - Pour l'ECG, on utilise IO36, IO34 et IO35 parce que ce sont des entrées de l'**ADC1** : l'ADC2 ne fonctionne pas quand le WiFi est actif.
 - **Électrodes** : rouge (RA) sous la clavicule droite, jaune (LA) sous la clavicule gauche, verte (RL) en bas à droite du ventre.
 - **Sécurité** : pendant qu'une personne porte les électrodes, l'ESP32 est alimenté par un **ordinateur portable sur batterie** (ou une batterie externe), jamais par un appareil branché au secteur.
 
 ### Nœud d'alarme
-![Câblage du Nœud d'alarme](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/schema_alarme.png)
+![Câblage du Nœud d'alarme](images/schema_alarme.png)
+
+<img src="images/photo_noeud_alarme.jpg" alt="Nœud d'alarme" width="600">
 
 LED rouge : IO25 → 220 Ω → LED → GND. LED verte : IO27 → 220 Ω → LED → GND. Buzzer : IO23 → buzzer → GND. Bouton : IO26 → bouton → GND (résistance de tirage interne).
 
@@ -366,7 +372,11 @@ LED rouge : IO25 → 220 Ω → LED → GND. LED verte : IO27 → 220 Ω → LED
 
 Au démarrage, l'ESP32 teste le montage : LED rouge 1 s, LED verte 1 s, sirène 1 s, avec un message dans le moniteur série. Le buzzer est **passif** (`BUZZER_PASSIF 1`) : l'ESP32 lui envoie une fréquence qui varie (sinon il ne fait que des clics).
 
-> ✏️ À compléter : photo du montage complet → `images/photo_montage_tinyml.jpg`
+### Montage complet
+
+<img src="images/photo_montage_tinyml.jpg" alt="Montage complet" width="800">
+
+*De gauche à droite : Nœud cardiaque (AD8232 + électrodes), Nœud pilulier (SEN-MPU6050), Nœud d'alarme (LED, buzzer, bouton). Chaque ESP32 est alimenté par USB.*
 
 ---
 

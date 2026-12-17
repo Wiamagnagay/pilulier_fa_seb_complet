@@ -81,7 +81,7 @@ Soit 80 % / 20 % des 2 294 ECG gardés (les ECG de moins de 20 battements sont �
 
 Optionnel, mais **fortement conseillé** : ces enregistrements apprennent au modèle à quoi ressemble notre propre capteur.
 
-1. Câblez l'AD8232 (voir la [page du projet](TinyML-Pilulier-cardiaque#4-matériel-et-câblage)). L'ordinateur doit être **un portable sur batterie**.
+1. Câblez l'AD8232 (voir la [page du projet](TinyML-Pilulier-cardiaque#a-matériel-et-câblage)). L'ordinateur doit être **un portable sur batterie**.
 2. **Vérifier le signal** : dans `code/collecte_ecg/collecte_ecg.ino`, mettez `#define MODE 0`, téléversez, puis ouvrez **Outils → Traceur série** (115200 bauds). Vous devez voir un ECG avec des pics nets. Si le signal est plat ou bruité, vérifiez les électrodes, rapprochez-les du cœur et restez immobile.
 3. **Collecter** : passez à `#define MODE 1` et téléversez. La carte envoie une ligne `rr,drr` par battement. Fermez le moniteur série, puis lancez :
    ```
@@ -142,7 +142,7 @@ Ce qu'on s'attend à voir :
 - `fa` : écart-type et RMS de drr **élevés** ;
 - `bruit` : minimum et maximum extrêmes (faux battements). Ce groupe chevauche en partie `fa`.
 
-![Feature explorer](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_features.png)
+![Feature explorer](images/ia_coeur_features.png)
 
 Les ECG `normal` forment un groupe serré (rythme régulier), les ECG `fa` sont étalés avec des `rr` plus courts et irréguliers, et les ECG `bruit` sont dispersés et chevauchent en partie la FA.
 
@@ -163,7 +163,7 @@ Les ECG `normal` forment un groupe serré (rythme régulier), les ECG `fa` sont 
 
 Cliquez sur **Start training**. Regardez la précision de validation, la matrice de confusion de validation et l'explorateur des données (points mal classés).
 
-![Entraînement](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_entrainement.png)
+![Entraînement](images/ia_coeur_entrainement.png)
 
 Précision de validation (int8) = **88,8 %**, perte = **0,37**, AUC = 0,97. F1 : `normal` 0,94, `fa` 0,90, `bruit` 0,59.
 
@@ -173,7 +173,7 @@ Précision de validation (int8) = **88,8 %**, perte = **0,37**, AUC = 0,97. F1 :
 
 **Model testing → Classify all**.
 
-![Test](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_test.png)
+![Test](images/ia_coeur_test.png)
 
 Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fenêtres de FA sont reconnues, seulement 2,9 % sont prises pour un rythme normal, et 1,7 % des fenêtres normales sont classées FA. ✏️ Relancer **Classify all** avec la version **Quantized (int8)** pour avoir le chiffre de la version déployée.
 
@@ -190,7 +190,7 @@ Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fe
 
 **Deployment** : choisissez la cible **Espressif ESP-EYE (ESP32 240MHz)** en haut à droite, cochez **Enable EON Compiler**, puis comparez les deux versions :
 
-![int8](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_coeur_int8.png)
+![int8](images/ia_coeur_int8.png)
 
 | Version | Précision | Temps d'inférence estimé | RAM | Flash |
 |---|---|---|---|---|

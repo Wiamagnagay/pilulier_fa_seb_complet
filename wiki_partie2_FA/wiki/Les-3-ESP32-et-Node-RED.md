@@ -2,7 +2,7 @@
 
 Cette page explique **ce que fait chaque programme** de la partie 2 et **comment le flow Node-RED orchestre le scénario**. L'entraînement des deux IA est expliqué pas à pas dans le [Tutoriel – IA cardiaque](Tutoriel-IA-cardiaque) (ESP32 n°1) et le [Tutoriel – IA du pilulier](Tutoriel-IA-pilulier) (ESP32 n°2). Le compte rendu (résultats, performances, limites) est sur la page [TinyML – Pilulier cardiaque](TinyML-Pilulier-cardiaque).
 
-![Architecture](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/architecture_pilulier.png)
+![Architecture](images/architecture_pilulier.png)
 
 | Carte | Capteur / sorties | IA | Programme |
 |---|---|---|---|
@@ -17,7 +17,9 @@ Cette page explique **ce que fait chaque programme** de la partie 2 et **comment
 
 ## ESP32 n°1 – Nœud cardiaque (`esp32_cardiaque.ino`)
 
-![Câblage des capteurs](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/schema_capteurs.png)
+![Câblage des capteurs](images/schema_capteurs.png)
+
+<img src="images/photo_noeud_cardiaque.jpg" alt="Photo du Nœud cardiaque" width="450">
 
 **Câblage** : AD8232 OUTPUT → IO36, LO+ → IO34, LO- → IO35, 3.3V → 3V3, GND → GND. Ce sont des entrées de l'ADC1, la seule qui marche avec le WiFi.
 
@@ -55,6 +57,8 @@ Cette page explique **ce que fait chaque programme** de la partie 2 et **comment
 
 ## ESP32 n°2 – Nœud pilulier (`esp32_pilulier.ino`)
 
+<img src="images/photo_noeud_pilulier.jpg" alt="Photo du Nœud pilulier" width="600">
+
 **Câblage** : SEN-MPU6050 SDA → IO21, SCL → IO22, VCC → 3V3, GND → GND (adresse 0x68). Le capteur est collé au fond du pilulier, toujours dans le même sens.
 
 **Réglages du MPU6050** (registres, sans bibliothèque) : accéléromètre ±8 g (4 096 LSB/g), gyroscope ±500 °/s (65,5 LSB/°/s), filtre passe-bas ≈ 21 Hz, 6 axes convertis en m/s² et °/s. Ce sont exactement les réglages de `collecte_pilulier.ino`, avec lequel les données d'entraînement ont été enregistrées.
@@ -69,7 +73,7 @@ Cette page explique **ce que fait chaque programme** de la partie 2 et **comment
 
 **Moniteur série** (mesuré sur notre carte) :
 
-![Moniteur série du Nœud pilulier](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/ia_pilulier_serial.png)
+![Moniteur série du Nœud pilulier](images/ia_pilulier_serial.png)
 
 **Programme de collecte** : `collecte_pilulier.ino` envoie les 6 axes à 50 Hz sur le port série (`MODE_CSV 0`), lus par `outils/enregistrer_gestes.py`. Lui aussi relance le capteur si le bus I2C se bloque.
 
@@ -77,7 +81,9 @@ Cette page explique **ce que fait chaque programme** de la partie 2 et **comment
 
 ## ESP32 n°3 – Nœud d'alarme (`esp32_alarme.ino`)
 
-![Câblage du Nœud d'alarme](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/schema_alarme.png)
+![Câblage du Nœud d'alarme](images/schema_alarme.png)
+
+<img src="images/photo_noeud_alarme.jpg" alt="Photo du Nœud d'alarme" width="600">
 
 **Câblage** (même montage que le pilotage de la partie 1) : LED rouge IO25 + 220 Ω, LED verte IO27 + 220 Ω, buzzer passif IO23, bouton IO26 → GND (résistance de tirage interne). Ce nœud ne décide rien : il obéit à Node-RED.
 
@@ -109,7 +115,7 @@ La **LED verte** suit uniquement `seb/led_verte/cmd`, quel que soit le mode.
 
 **Installation** : Node-RED → **☰ → Importer** → choisir le fichier → **Importer** → **Déployer**. Il faut le même Node-RED que la partie 1 (la page utilise son dashboard). Si une ancienne version est déjà importée, supprimer d'abord l'onglet **et** ses nœuds de configuration (groupes, page « Pilulier cardiaque », broker « Mosquitto (Raspberry) Pilulier »), sinon des groupes peuvent manquer (« No group configured »).
 
-![Flow Node-RED](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/flow_pilulier.png)
+![Flow Node-RED](images/flow_pilulier.png)
 
 | Partie du flow | Contenu |
 |---|---|

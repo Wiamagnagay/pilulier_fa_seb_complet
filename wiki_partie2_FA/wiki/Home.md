@@ -5,7 +5,13 @@
 
 Le patient porte un ECG (SparkFun AD8232). Une **IA sur l'ESP32 du Nœud cardiaque** détecte la **fibrillation auriculaire (FA)**. Le système recommande alors la **pilule de secours** prescrite par le cardiologue. Une **deuxième IA, sur l'ESP32 du pilulier** (SEN-MPU6050), vérifie que la pilule a bien été prise. Sinon, une **alarme** se déclenche (LED rouge et sirène) et le **médecin est notifié**.
 
-![Architecture](https://raw.githubusercontent.com/Wiamagnagay/pilulier_fa_seb_complet/main/wiki/images/architecture_pilulier.png)
+![Architecture](images/architecture_pilulier.png)
+
+## Le montage
+
+<img src="images/photo_montage_tinyml.jpg" alt="Montage complet : Nœud cardiaque, Nœud pilulier et Nœud d'alarme" width="800">
+
+*De gauche à droite : Nœud cardiaque (ESP32 n°1 + AD8232 et ses 3 électrodes), Nœud pilulier (ESP32 n°2 + SEN-MPU6050), Nœud d'alarme (ESP32 n°3 : LED rouge, LED verte, buzzer, bouton).*
 
 ## Les pages du wiki
 

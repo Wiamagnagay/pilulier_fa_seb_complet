@@ -87,6 +87,7 @@ Détail des programmes : [Les 3 ESP32 et Node-RED](Les-3-ESP32-et-Node-RED).
 
 - [ ] Capture de la page **Create impulse** des deux projets Edge Impulse.
 - [ ] Temps d'inférence de l'**IA cardiaque** sur la carte (ligne `[IA]`) et lignes `[PERF]` des deux cartes (RAM libre, Flash utilisée).
-- [ ] Capture du **dashboard** pendant la démo et **photo du montage**.
+- [ ] Capture du **dashboard** pendant la démo.
+- [x] **Photos du montage** (les 3 nœuds et le montage complet, page [TinyML – Pilulier cardiaque](TinyML-Pilulier-cardiaque#montage-complet)).
 - [ ] Précision **int8** de l'IA cardiaque sur le jeu de test (Model testing → Quantized (int8) → Classify all).
 - [ ] Répétition de la démonstration complète avec les 3 ESP32 (scénario de la page [TinyML – Pilulier cardiaque](TinyML-Pilulier-cardiaque#c-démonstration-de-bout-en-bout)).
