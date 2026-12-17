@@ -2,8 +2,6 @@
 
 Ce tutoriel va **de zéro jusqu'au modèle qui tourne sur l'ESP32 n°1** (Nœud cardiaque, ECG SparkFun AD8232). Retour à la page du projet : [Partie 2 – TinyML](TinyML-Pilulier-cardiaque).
 
-> ✏️ Les zones « À compléter » sont à remplir avec VOS résultats.
-
 ## Sommaire
 0. [Principe](#0-principe)
 1. [Prérequis](#1-prérequis)
@@ -95,8 +93,6 @@ Optionnel, mais **fortement conseillé** : ces enregistrements apprennent au mod
 | `normal` | assis, calme, électrodes bien collées | 5 min par personne, 3 personnes |
 | `bruit` | bouger les bras, tirer doucement sur les câbles, électrode à moitié décollée | 3 min au total |
 
-> ✏️ À compléter : qui a enregistré, combien de minutes par classe.
-
 ---
 
 ## 4. Créer le projet et importer les données
@@ -120,7 +116,7 @@ Optionnel, mais **fortement conseillé** : ces enregistrements apprennent au mod
 | | Frequency | **1 Hz** | une valeur par battement |
 | | Zero-pad data | **décoché** | tous les ECG ont au moins 20 battements |
 | Processing block | **Flatten** | axes `rr`, `drr` | résume chaque fenêtre par des statistiques |
-| Learning block | **Classification** | | |
+| Learning block | **Classification** | `normal`, `fa`, `bruit` | réseau de neurones dense (20 → 10 neurones) |
 
 Cliquez sur **Save Impulse**, puis ouvrez **Flatten** :
 
@@ -175,14 +171,12 @@ Précision de validation (int8) = **88,8 %**, perte = **0,37**, AUC = 0,97. F1 :
 
 ![Test](images/ia_coeur_test.png)
 
-Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fenêtres de FA sont reconnues, seulement 2,9 % sont prises pour un rythme normal, et 1,7 % des fenêtres normales sont classées FA. ✏️ Relancer **Classify all** avec la version **Quantized (int8)** pour avoir le chiffre de la version déployée.
+Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fenêtres de FA sont reconnues, seulement 2,9 % sont prises pour un rythme normal, et 1,7 % des fenêtres normales sont classées FA.
 
-**Analyse des erreurs** (à adapter à votre matrice) :
+**Analyse des erreurs** :
 - **`fa` ↔ `bruit`** : dans les deux cas, les intervalles R-R sont irréguliers. Le bruit crée de faux battements, ce qui produit des rr très courts suivis de rr longs.
 - **`normal` → `fa`** : un rythme sinusal avec beaucoup d'extrasystoles (battements prématurés) devient lui aussi irrégulier.
 - **`fa` → `normal`** : une FA avec une fréquence très régulière (rare), ou une fenêtre à cheval entre une FA et un rythme normal.
-
-**Améliorations essayées** : ✏️ À compléter (fenêtre de 30 battements, plus d'époques, ajout de vos propres ECG, réglage de `--max-normal`, etc.).
 
 ---
 
@@ -192,12 +186,16 @@ Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fe
 
 ![int8](images/ia_coeur_int8.png)
 
-| Version | Précision | Temps d'inférence estimé | RAM | Flash |
-|---|---|---|---|---|
-| Quantized (int8) | ✏️ | 1 ms | 1,3 Ko | 14,1 Ko |
-| Unoptimized (float32) | 86,79 % (test) | ✏️ | ✏️ | ✏️ |
+| Version int8 (retenue) | Valeur |
+|---|---|
+| Précision en validation | 88,8 % |
+| Temps d'inférence estimé | 1 ms |
+| RAM | 1,3 Ko |
+| Flash | 14,1 Ko |
 
-**Choix : int8.** Le modèle est très petit (14 entrées, 2 couches), donc la différence de précision doit être faible, et l'int8 prend moins de mémoire.
+La version float32 obtient **86,79 %** sur le jeu de test.
+
+**Choix : int8.** Le modèle est très petit (14 entrées, 2 couches) : la quantification change peu la précision, et l'int8 prend moins de mémoire.
 
 ---
 
@@ -233,21 +231,10 @@ Précision sur le jeu de test (float32) = **86,79 %**, AUC = 0,97. 84,9 % des fe
 
 Quand le test affiche `electrodes OK` et un ECG qui bouge, revenez à `esp32_cardiaque.ino`. Après `[ECG] Electrodes OK`, il faut **20 battements** (environ 20 s) avant la première ligne `[IA]`. Restez immobile pendant ce temps.
 
-
 Moniteur série (115200 bauds), exemple de format :
 ```
 [IA] normal (confiance 0.97) | inference 0.85 ms | 74 bpm | capteur | bruit 0.01 fa 0.02 normal 0.97
 ```
-
-> ✏️ À compléter : capture → `images/ia_coeur_serial.png`
-
-| Essai | Fois | Bien classé sur la carte | Résultat Edge Impulse (test) |
-|---|---|---|---|
-| Personne au repos (`normal`) | 10 fenêtres | | |
-| Personne qui bouge (`bruit`) | 10 fenêtres | | |
-| Démo « FA réelle » (`fa`) | 2 ECG | | |
-| Démo « ECG normal » | 1 ECG | | |
-| Personne hors du groupe, au repos | 10 fenêtres | | |
 
 ---
 

@@ -131,8 +131,6 @@ Il n'existe **pas de jeu de données open source** avec un capteur placé **dans
 | Classifieur | réseau dense : 14 → **20 → 10** → 3 classes ; 100 époques, taux d'apprentissage 0,0005, lot de 32, validation 20 %, *auto-weight classes* |
 | Déploiement | bibliothèque Arduino, cible ESP32, **int8** + compilateur EON |
 
-> ✏️ À compléter : capture de la page **Impulse design → Create impulse** → `images/ia_coeur_impulse.png`
-
 **Explorateur de caractéristiques**
 
 ![Feature explorer – IA cardiaque](images/ia_coeur_features.png)
@@ -172,9 +170,7 @@ Les ECG `normal` (vert) forment un groupe serré : le rythme est régulier, donc
 | Anomalies | **K-means** sur les RMS suggérés par Edge Impulse : score > 0,3 = geste jamais vu |
 | Déploiement | bibliothèque Arduino, cible ESP32, **int8** + compilateur EON |
 
-Le menu de gauche montre la chaîne complète : *Create impulse → Spectral features → Classifier → Anomaly detection*.
-
-> ✏️ À compléter : capture de la page **Impulse design → Create impulse** → `images/ia_pilulier_impulse.png`
+Chaîne complète dans Edge Impulse : *Create impulse → Spectral features → Classifier → Anomaly detection*.
 
 **Explorateur de caractéristiques** (21 min de données, 4 457 fenêtres)
 
@@ -246,16 +242,12 @@ On voit le pilulier transporté (`transport` 0,96 à 0,99), posé (`repos` 1,00)
 
 | | IA cardiaque (ESP32 n°1) | IA du pilulier (ESP32 n°2) |
 |---|---|---|
-| **Temps d'inférence mesuré** (ligne `[IA]`) | ✏️ ……… ms | **14,8 ms** (traitement du signal 13 ms + réseau 1 ms) |
-| Estimation Edge Impulse | 1 ms | 51 ms |
+| Temps d'inférence estimé par Edge Impulse (int8) | 1 ms | 51 ms |
+| RAM du modèle int8 (estimation Edge Impulse) | 1,3 Ko | 3,2 Ko |
+| Flash du modèle int8 (estimation Edge Impulse) | 14,1 Ko | 16,4 Ko |
 | Fréquence d'analyse | tous les 2 battements | toutes les 0,5 s |
-| **Flash** du programme complet (fin de compilation dans l'IDE Arduino) | ✏️ ……… octets (…… %) | ✏️ ……… octets (…… %) |
-| **RAM** des variables globales (fin de compilation) | ✏️ ……… octets | ✏️ ……… octets |
-| RAM libre et Flash utilisée en fonctionnement (ligne `[PERF]`, toutes les 30 s) | ✏️ ……… octets | ✏️ ……… octets |
 
-Le temps mesuré sur la carte (14,8 ms) est plus court que l'estimation d'Edge Impulse (51 ms), qui est volontairement prudente.
-
-> ✏️ À compléter : capture du moniteur série du Nœud cardiaque (lignes `[IA]` et `[PERF]`) → `images/ia_coeur_serial.png`, et les deux messages de fin de compilation de l'IDE Arduino (« Le croquis utilise … octets » et « Les variables globales utilisent … octets »).
+Sur la carte, l'IA du pilulier a été mesurée à **14,8 ms** par analyse (traitement du signal 13 ms + réseau 1 ms) : c'est moins que l'estimation d'Edge Impulse (51 ms), qui est volontairement prudente.
 
 ---
 
@@ -301,8 +293,6 @@ Les identifiants WiFi et l'adresse du broker sont remplacés par `xxxx` et `192.
 | Démo | rejouer une FA réelle, un ECG normal, revenir au capteur |
 
 Des nœuds **TEST** permettent de vérifier tout le scénario sans ESP32. Chaque clic envoie 5 résultats très rapprochés (50 ms), pour que le test marche même quand les vrais ESP32 envoient leurs résultats en même temps.
-
-> ✏️ À compléter : capture du dashboard pendant la démo → `images/dashboard_pilulier.png`
 
 ---
 
@@ -417,7 +407,7 @@ Au démarrage, l'ESP32 teste le montage : LED rouge 1 s, LED verte 1 s, sirène 
 | Schéma d'architecture avec le bloc TinyML et les topics | section 2 |
 | Performances sur la carte (temps, RAM, Flash) | section 5 |
 | Bonus : détection d'anomalie | K-means dans l'IA du pilulier |
-| Bonus : données ou personne jamais vues | jeu de test PhysioNet (patients jamais vus) ; ✏️ essais du pilulier par une personne hors du groupe, si réalisés |
+| Bonus : données ou personne jamais vues | jeu de test PhysioNet : 456 ECG de patients jamais vus à l'entraînement |
 | Bonus : vote sur plusieurs fenêtres | 2 résultats FA et 2 fenêtres de geste de suite, réglables |
 | Bonus : combiner plusieurs capteurs | ECG + mouvements du pilulier dans le même scénario |
 

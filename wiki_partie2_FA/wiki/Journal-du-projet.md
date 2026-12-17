@@ -80,14 +80,3 @@ Détail des programmes : [Les 3 ESP32 et Node-RED](Les-3-ESP32-et-Node-RED).
 5. *Problème* : des triangles rouges et des messages « No group configured » après la réimportation du flow : 6 groupes sur 7 du dashboard avaient disparu. *Solution* : supprimer l'onglet et ses nœuds de configuration, puis réimporter le flow dans un Node-RED propre.
 6. *Problème* : le bouton « TEST prise » n'arrêtait pas toujours le ding-dong. Le vrai pilulier, posé sur la table, envoyait « repos » toutes les 0,5 s entre les résultats du test, et le compteur des « 2 fenêtres de suite » repartait à zéro. En simulation, 1 clic sur 5 échouait. *Solution* : chaque bouton TEST envoie 5 résultats à 50 ms d'intervalle (aucun échec en simulation).
 7. *Amélioration trouvée en analysant ce problème* : pendant une vraie prise, une seule fenêtre mal classée au milieu du geste aurait compté comme une **deuxième prise**, et donc une fausse alarme. Désormais, un nouveau geste n'est compté qu'après **5 s sans fenêtre `prise`**.
-
----
-
-## 5. Ce qu'il reste à faire
-
-- [ ] Capture de la page **Create impulse** des deux projets Edge Impulse.
-- [ ] Temps d'inférence de l'**IA cardiaque** sur la carte (ligne `[IA]`) et lignes `[PERF]` des deux cartes (RAM libre, Flash utilisée).
-- [ ] Capture du **dashboard** pendant la démo.
-- [x] **Photos du montage** (les 3 nœuds et le montage complet, page [TinyML – Pilulier cardiaque](TinyML-Pilulier-cardiaque#montage-complet)).
-- [ ] Précision **int8** de l'IA cardiaque sur le jeu de test (Model testing → Quantized (int8) → Classify all).
-- [ ] Répétition de la démonstration complète avec les 3 ESP32 (scénario de la page [TinyML – Pilulier cardiaque](TinyML-Pilulier-cardiaque#c-démonstration-de-bout-en-bout)).

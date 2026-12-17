@@ -2,8 +2,6 @@
 
 Ce tutoriel va **de zéro jusqu'au modèle qui tourne sur l'ESP32 n°2** (Nœud pilulier). Retour à la page du projet : [Partie 2 – TinyML](TinyML-Pilulier-cardiaque).
 
-> ✏️ Les zones « À compléter » sont à remplir avec VOS résultats.
-
 ## Sommaire
 0. [Principe](#0-principe)
 1. [Prérequis et montage](#1-prérequis-et-montage)
@@ -96,7 +94,6 @@ Le script enregistre 10 s à chaque appui sur Entrée (`s` supprime le dernier e
 - **Notre collecte** : avec le script `enregistrer_gestes.py`, **21 min 1 s** de données d'entraînement, soit 4 457 fenêtres.
 
 ![Enregistrement des chutes](images/collecte_pilulier_script.png)
-- **Bonus « personne inconnue »** : une personne hors du groupe fait 10 prises et 5 chutes, enregistrées **directement dans la catégorie Testing** (jamais vues à l'entraînement).
 
 ---
 
@@ -107,15 +104,6 @@ Le script enregistre 10 s à chaque appui sur Entrée (`s` supprime le dernier e
 3. **`prise`** : utilisez **⋮ → Crop sample** pour enlever les secondes sans geste au début et à la fin.
 4. **Répartition** : **Dashboard → Perform train / test split**, environ **80 / 20**.
 
-> ✏️ À compléter :
-
-| Classe | Entraînement | Test |
-|---|---|---|
-| repos | | |
-| prise | | |
-| transport | | |
-| chute | | |
-
 ---
 
 ## 5. Créer l'impulse
@@ -124,11 +112,11 @@ Le script enregistre 10 s à chaque appui sur Entrée (`s` supprime le dernier e
 |---|---|---|---|
 | Time series data | Window size | **2 000 ms** | un geste de chute ou de prise tient en 2 s |
 | | Window increase (stride) | **200 ms** | beaucoup de fenêtres à partir de chaque enregistrement |
-| | Frequency | **50 Hz** | |
+| | Frequency | **50 Hz** | fréquence de la collecte et du programme final |
 | | Zero-pad data | **coché** | les échantillons de chute découpés à 2 s |
-| Processing block | **Spectral Analysis** | 6 axes | |
-| Learning block | **Classification** | | |
-| Learning block | **Anomaly Detection (K-means)** | | bonus : gestes jamais vus |
+| Processing block | **Spectral Analysis** | 6 axes | 108 caractéristiques par fenêtre (énergie et fréquences de chaque axe) |
+| Learning block | **Classification** | `repos`, `prise`, `transport`, `chute` | réseau de neurones dense (20 → 10 neurones) |
+| Learning block | **Anomaly Detection (K-means)** | RMS suggérés par Edge Impulse | bonus : gestes jamais vus (score > 0,3) |
 
 ---
 
@@ -201,12 +189,10 @@ Précision de validation (float32) = **97,2 %**, perte = **0,08**, AUC = 1,00. L
 
 Précision sur le jeu de test (float32) = **94,00 %**, AUC = 0,98. `repos` : 100 % ; `transport` : 93,9 % ; `chute` : 90,9 % (une chute signalée comme anomalie, score 0,41) ; `prise` : 88,4 % (9,5 % prises pour du transport).
 
-**Confusions attendues** (à adapter) :
+**Confusions possibles** :
 - **`prise` ↔ `transport`** : dans les deux cas, on soulève la boîte et on la déplace ; seules les rotations diffèrent.
 - **`prise` ↔ `repos`** : une prise très douce bouge très peu le pilulier.
 - **`chute` ↔ `prise`** : une prise brusque, quand on pose le pilulier fort sur la table, ressemble à un petit impact.
-
-**Améliorations essayées** : ✏️ À compléter.
 
 ---
 
@@ -250,14 +236,6 @@ Moniteur série sur notre carte :
 ![Inférence sur l'ESP32](images/ia_pilulier_serial.png)
 
 Temps mesuré : **14,8 ms** par analyse (traitement du signal 13 ms + réseau 1 ms).
-
-| Essai | Fois | Bien classé sur la carte | Edge Impulse (test) |
-|---|---|---|---|
-| prise | 10 | | |
-| chute (coussin) | 10 | | |
-| transport | 10 | | |
-| repos | 10 | | |
-| personne hors du groupe : prise | 10 | | |
 
 ---
 

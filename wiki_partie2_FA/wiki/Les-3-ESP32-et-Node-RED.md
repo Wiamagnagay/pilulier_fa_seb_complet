@@ -142,8 +142,6 @@ La **LED verte** suit uniquement `seb/led_verte/cmd`, quel que soit le mode.
 
 **Dashboard** : `http://<IP-Raspberry>:1880/dashboard/pilulier` – patient (pouls, électrodes, ECG en direct), IA sur les ESP32, traitement (état, consigne, acquittement), réglages, historique, notifications au médecin, démo.
 
-> ✏️ À compléter : capture du dashboard pendant la démo → `images/dashboard_pilulier.png`
-
 ---
 
 ## Outils (`depot/outils/`)
