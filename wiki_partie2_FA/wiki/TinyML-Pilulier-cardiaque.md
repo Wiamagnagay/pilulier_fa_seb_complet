@@ -17,7 +17,7 @@
 
 Annexes : [A. Matériel et câblage](#a-matériel-et-câblage) · [B. Installation](#b-installation-pas-à-pas) · [C. Démonstration](#c-démonstration-de-bout-en-bout) · [D. Correspondance avec le sujet](#d-correspondance-avec-le-sujet-complet) · [E. Références](#e-références)
 
-Tutoriels détaillés (de la création du projet Edge Impulse jusqu'au modèle sur la carte) : [Tutoriel – IA cardiaque](Tutoriel-IA-cardiaque) · [Tutoriel – IA du pilulier](Tutoriel-IA-pilulier)
+Pour aller plus loin : [Tutoriel – IA cardiaque](Tutoriel-IA-cardiaque) (entraînement de l'ESP32 n°1) · [Tutoriel – IA du pilulier](Tutoriel-IA-pilulier) (entraînement de l'ESP32 n°2) · [Les 3 ESP32 et Node-RED](Les-3-ESP32-et-Node-RED) (programmes et flow en détail) · [Journal du projet](Journal-du-projet) (étapes, problèmes et solutions)
 
 ---
 
@@ -251,7 +251,7 @@ On voit le pilulier transporté (`transport` 0,96 à 0,99), posé (`repos` 1,00)
 | Fréquence d'analyse | tous les 2 battements | toutes les 0,5 s |
 | **Flash** du programme complet (fin de compilation dans l'IDE Arduino) | ✏️ ……… octets (…… %) | ✏️ ……… octets (…… %) |
 | **RAM** des variables globales (fin de compilation) | ✏️ ……… octets | ✏️ ……… octets |
-| RAM libre en fonctionnement (ligne `[PERF]`, toutes les 30 s) | ✏️ ……… octets | ✏️ ……… octets |
+| RAM libre et Flash utilisée en fonctionnement (ligne `[PERF]`, toutes les 30 s) | ✏️ ……… octets | ✏️ ……… octets |
 
 Le temps mesuré sur la carte (14,8 ms) est plus court que l'estimation d'Edge Impulse (51 ms), qui est volontairement prudente.
 
@@ -261,7 +261,7 @@ Le temps mesuré sur la carte (14,8 ms) est plus court que l'estimation d'Edge I
 
 ## 6. Code ESP32 et flow Node-RED dans le dépôt
 
-Tout est dans le dépôt : https://github.com/Wiamagnagay/pilulier_fa_seb_complet
+Tout est dans le dépôt : https://github.com/Wiamagnagay/pilulier_fa_seb_complet. Chaque programme est expliqué en détail sur la page [Les 3 ESP32 et Node-RED](Les-3-ESP32-et-Node-RED).
 
 | Fichier | Rôle |
 |---|---|
